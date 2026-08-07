@@ -5,8 +5,9 @@
  * Checks:
  * 1. Obsidian wiki-links: ![[image.png]] → ![alt](./image.png)
  * 2. Broken relative image paths: ../../../assets/ → ./images/ or public/
- * 3. Missing frontmatter fields (title, description, date)
- * 4. Filename spaces (warn, Astro handles them but URLs get ugly)
+ * 3. Site-root image paths: /images/... must exist under public/images/...
+ * 4. Missing frontmatter fields (title, description, date)
+ * 5. Filename spaces (warn, Astro handles them but URLs get ugly)
  *
  * Usage: node scripts/lint-markdown.mjs [--fix]
  */
@@ -16,6 +17,7 @@ import path from 'path';
 
 const POSTS_DIR = './src/content/posts';
 const PUBLIC_IMAGES = './public/images';
+const SITE_IMAGE_PREFIX = '/images/';
 const FIX_MODE = process.argv.includes('--fix');
 const REQUIRED_FRONTMATTER = ['description'];
 
@@ -50,6 +52,14 @@ function extractFrontmatter(content) {
     if (key && value) fm[key] = value;
   }
   return fm;
+}
+
+function decodeUrlPath(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 async function lintFile(filePath) {
@@ -122,7 +132,22 @@ async function lintFile(filePath) {
     }
   }
 
-  // 5. Write fixed content
+  // 5. Site-root image paths: /images/... -> public/images/...
+  const siteRootImageRe = /!\[[^\]]*\]\((\/images\/[^)\s]+(?:\.(?:png|jpg|jpeg|gif|webp|svg)))\)/gi;
+  let siteRootMatch;
+  while ((siteRootMatch = siteRootImageRe.exec(content)) !== null) {
+    const imageUrl = decodeUrlPath(siteRootMatch[1]);
+    const publicRel = imageUrl.slice(SITE_IMAGE_PREFIX.length);
+    const resolved = path.join(PUBLIC_IMAGES, publicRel);
+    try {
+      await stat(resolved);
+    } catch {
+      errors++;
+      console.log(`  ERROR ${relPath}: image "${imageUrl}" does not exist at ${resolved}`);
+    }
+  }
+
+  // 6. Write fixed content
   if (FIX_MODE && newContent !== content) {
     await writeFile(filePath, newContent, 'utf-8');
   }

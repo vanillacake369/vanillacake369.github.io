@@ -132,6 +132,46 @@ Symlink your Obsidian vault's posts folder into `src/content/posts/`, or copy fi
 npm run lint:md:fix
 ```
 
+### Neovim Markdown image workflow
+
+이 저장소는 Neovim의 context-aware Markdown asset resolver를 기준으로 새 이미지 경로를 관리한다. 명시적 정책은 `.markdown-assets.json`에 있으며, Neovim은 이 파일을 구조 자동 감지보다 우선한다.
+
+새로 붙여넣는 이미지는 Markdown 파일의 file stem을 asset directory identity로 사용한다. frontmatter `slug`나 `title`은 이미지 디렉터리 결정에 사용하지 않는다.
+
+```text
+Markdown:
+src/content/posts/example.md
+
+Image file:
+public/images/posts/example/image-name.png
+
+Markdown link:
+/images/posts/example/image-name.png
+```
+
+기존 importer가 만든 `/images/velog/...`, `/images/notion/...`, `/images/rust-docs/...` 경로는 migration하지 않는다. 새 paste/open workflow만 `/images/posts/...` 규칙을 사용한다.
+
+Neovim 사용:
+
+```text
+Markdown 이미지 붙여넣기:
+- <leader>p: clipboard 이미지를 현재 글의 asset directory에 저장하고 링크 삽입
+
+이미지 열기:
+- gf: cursor 아래 로컬 이미지 또는 파일 열기
+- gd: LSP definition 전용으로 유지
+
+Markdown 렌더링:
+- <leader>mr: 현재 buffer inline rendering toggle
+- <leader>mP: Astro dev server preview URL 열기
+
+TOC:
+- <leader>mo: heading outline 열기
+- <leader>mT: 현재 문서 본문 TOC 생성 또는 갱신
+```
+
+plain Markdown 파일은 이 블로그 정책을 사용하지 않는다. repo-local config가 없는 일반 Markdown에서는 이미지가 해당 문서 옆의 `./assets/{file-stem}/` 아래에 저장되고, Markdown에는 문서 상대 경로가 삽입된다.
+
 ---
 
 ## Keyboard Shortcuts
