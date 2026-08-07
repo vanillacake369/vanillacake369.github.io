@@ -16,6 +16,9 @@ const lastmodMap = buildLastmodMap();
 export default defineConfig({
   site: 'https://vanillacake369.github.io',
   output: 'static',
+  server: {
+    allowedHosts: ['tonys-mac-air.taild94cc1.ts.net'],
+  },
   integrations: [
     mdx(),
     sitemap({
