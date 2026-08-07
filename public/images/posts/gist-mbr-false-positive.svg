@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="540" viewBox="0 0 920 540" role="img" aria-labelledby="title desc">
+  <title id="title">MBR overlap and exact predicate recheck</title>
+  <desc id="desc">A spatial index diagram showing that a query region can overlap an object's MBR while not intersecting the real geometry, producing a false positive that must be removed by exact predicate recheck.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155" />
+    </marker>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 H 0 V 24" fill="none" stroke="#e2e8f0" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="920" height="540" fill="#f8fafc" />
+  <text x="36" y="42" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#0f172a">MBR candidate filter vs exact predicate</text>
+  <text x="36" y="70" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" fill="#475569">The index sees rectangles first. The predicate checks the real geometry later.</text>
+
+  <g transform="translate(36 104)">
+    <rect x="0" y="0" width="398" height="330" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+    <rect x="22" y="58" width="354" height="224" fill="url(#grid)" stroke="#e2e8f0" />
+    <text x="22" y="30" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Leaf candidate check</text>
+    <text x="22" y="50" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#64748b">MBR overlap is true, geometry predicate is false.</text>
+
+    <path d="M 84 104 L 240 104 L 240 142 L 126 142 L 126 238 L 84 238 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="3" />
+    <text x="92" y="126" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#075985">real geometry</text>
+
+    <rect x="84" y="104" width="156" height="134" fill="none" stroke="#f97316" stroke-width="3" stroke-dasharray="9 6" />
+    <text x="132" y="255" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#9a3412">object MBR</text>
+
+    <rect x="186" y="158" width="122" height="74" fill="#fee2e2" fill-opacity="0.7" stroke="#dc2626" stroke-width="3" />
+    <text x="202" y="191" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#991b1b">query</text>
+    <text x="202" y="207" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#991b1b">region</text>
+
+    <line x1="286" y1="238" x2="338" y2="286" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="206" y="304" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0f172a">candidate from MBR</text>
+    <text x="206" y="322" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">removed by predicate</text>
+  </g>
+
+  <g transform="translate(486 104)">
+    <rect x="0" y="0" width="398" height="330" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+    <rect x="22" y="58" width="354" height="224" fill="url(#grid)" stroke="#e2e8f0" />
+    <text x="22" y="30" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Internal node union region</text>
+    <text x="22" y="50" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#64748b">Large overlap makes the index descend into more subtrees.</text>
+
+    <rect x="70" y="92" width="112" height="92" fill="#dbeafe" fill-opacity="0.65" stroke="#2563eb" stroke-width="2" />
+    <text x="94" y="140" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">MBR A</text>
+
+    <rect x="156" y="128" width="120" height="86" fill="#dcfce7" fill-opacity="0.65" stroke="#16a34a" stroke-width="2" />
+    <text x="188" y="176" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#15803d">MBR B</text>
+
+    <rect x="70" y="92" width="206" height="122" fill="#fef3c7" fill-opacity="0.38" stroke="#d97706" stroke-width="3" stroke-dasharray="9 6" />
+    <text x="92" y="236" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#92400e">union(A, B)</text>
+
+    <rect x="218" y="106" width="88" height="116" fill="#fee2e2" fill-opacity="0.72" stroke="#dc2626" stroke-width="3" />
+    <text x="238" y="154" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#991b1b">query</text>
+    <text x="238" y="170" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#991b1b">region</text>
+
+    <line x1="306" y1="182" x2="346" y2="234" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+    <text x="216" y="264" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0f172a">descend into subtree</text>
+    <text x="216" y="282" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">more candidates, more rechecks</text>
+  </g>
+
+  <g transform="translate(36 462)">
+    <rect x="0" y="0" width="848" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+    <rect x="22" y="15" width="22" height="16" fill="#bae6fd" stroke="#0284c7" stroke-width="2" />
+    <text x="52" y="29" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#334155">real geometry</text>
+    <rect x="164" y="15" width="22" height="16" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="5 4" />
+    <text x="194" y="29" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#334155">MBR / union region</text>
+    <rect x="348" y="15" width="22" height="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+    <text x="378" y="29" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#334155">query region</text>
+    <text x="516" y="29" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#334155">MBR overlap creates candidates. Exact predicate removes false positives.</text>
+  </g>
+</svg>

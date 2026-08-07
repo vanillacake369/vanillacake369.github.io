@@ -1,6 +1,6 @@
 ---
 description: "세 에이전트를 Nix Home-Manager로 선언적으로 통합하고, Claude Code를 오케스트레이터로 활용해 자동 위임까지 구현하는 과정을 다룬다"
-tags: [homelab, infra, nix]
+tags: [ai, homelab, infra, nix]
 lang: ko
 draft: false
 ---

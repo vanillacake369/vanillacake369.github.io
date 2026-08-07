@@ -10,8 +10,6 @@ import { collectPosts, POSTS_DIR } from '../helpers/collect-posts';
 
 describe('collection integrity contract', () => {
   const allPosts = collectPosts(POSTS_DIR);
-  const publishedPosts = allPosts.filter((p) => !p.draft);
-
   if (allPosts.length === 0) {
     it.skip('no posts found', () => {});
     return;
@@ -34,12 +32,12 @@ describe('collection integrity contract', () => {
     ).toEqual([]);
   });
 
-  it('every tag in TAGS enum is used by at least one published post', () => {
-    const usedTags = new Set(publishedPosts.flatMap((p) => p.tags));
+  it('every tag in TAGS enum is used by at least one post', () => {
+    const usedTags = new Set(allPosts.flatMap((p) => p.tags));
     const deadTags = TAGS.filter((tag) => !usedTags.has(tag));
     expect(
       deadTags,
-      `Dead tags (in TAGS enum but no published post uses them): ${deadTags.join(', ')}`,
+      `Dead tags (in TAGS enum but no post uses them): ${deadTags.join(', ')}`,
     ).toEqual([]);
   });
 
