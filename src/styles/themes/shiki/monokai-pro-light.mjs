@@ -2,49 +2,49 @@ const monokaiProLight = {
   name: 'monokai-pro-light',
   type: 'light',
   colors: {
-    'editor.background': '#fff9f1',
-    'editor.foreground': '#403e41',
+    'editor.background': '#fff8e6',
+    'editor.foreground': '#24211d',
   },
   tokenColors: [
     {
       scope: ['comment', 'punctuation.definition.comment'],
-      settings: { foreground: '#b3a79a', fontStyle: 'italic' },
+      settings: { foreground: '#6f5f4e', fontStyle: 'normal' },
     },
     {
       scope: ['string', 'constant.other.symbol'],
-      settings: { foreground: '#c98a00' },
+      settings: { foreground: '#8a5a00' },
     },
     {
       scope: ['constant.numeric', 'constant.language', 'constant.character.escape'],
-      settings: { foreground: '#8b63ff' },
+      settings: { foreground: '#5f42c8' },
     },
     {
       scope: ['keyword', 'storage', 'storage.modifier'],
-      settings: { foreground: '#ff5f87' },
+      settings: { foreground: '#7a0037' },
     },
     {
       scope: ['entity.name.function', 'support.function', 'variable.function'],
-      settings: { foreground: '#2d8fcb' },
+      settings: { foreground: '#005f89' },
     },
     {
       scope: ['entity.name.type', 'entity.name.class', 'support.class', 'support.type'],
-      settings: { foreground: '#7a9a01' },
+      settings: { foreground: '#596f00' },
     },
     {
       scope: ['variable.parameter'],
-      settings: { foreground: '#d16d00', fontStyle: 'italic' },
+      settings: { foreground: '#8a4200', fontStyle: 'normal' },
     },
     {
       scope: ['variable', 'meta.object-literal.key', 'support.variable'],
-      settings: { foreground: '#5b524d' },
+      settings: { foreground: '#4f463d' },
     },
     {
       scope: ['punctuation', 'meta.brace', 'meta.delimiter'],
-      settings: { foreground: '#8b8077' },
+      settings: { foreground: '#4f463d' },
     },
     {
       scope: ['invalid', 'invalid.illegal'],
-      settings: { foreground: '#ffffff', background: '#ff5f87' },
+      settings: { foreground: '#080807', background: '#ff5f87' },
     },
   ],
 };

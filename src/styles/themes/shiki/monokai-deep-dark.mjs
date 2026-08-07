@@ -2,13 +2,13 @@ const monokaiDeepDark = {
   name: 'monokai-deep-dark',
   type: 'dark',
   colors: {
-    'editor.background': '#000000',
-    'editor.foreground': '#f8f8f2',
+    'editor.background': '#080808',
+    'editor.foreground': '#eee7d8',
   },
   tokenColors: [
     {
       scope: ['comment', 'punctuation.definition.comment'],
-      settings: { foreground: '#75715e', fontStyle: 'italic' },
+      settings: { foreground: '#908b7c', fontStyle: 'normal' },
     },
     {
       scope: ['string', 'constant.other.symbol'],
@@ -32,15 +32,15 @@ const monokaiDeepDark = {
     },
     {
       scope: ['variable.parameter'],
-      settings: { foreground: '#fd971f', fontStyle: 'italic' },
+      settings: { foreground: '#fd971f', fontStyle: 'normal' },
     },
     {
       scope: ['variable', 'meta.object-literal.key', 'support.variable'],
-      settings: { foreground: '#f8f8f2' },
+      settings: { foreground: '#eee7d8' },
     },
     {
       scope: ['punctuation', 'meta.brace', 'meta.delimiter'],
-      settings: { foreground: '#f8f8f2' },
+      settings: { foreground: '#eee7d8' },
     },
     {
       scope: ['invalid', 'invalid.illegal'],

@@ -26,28 +26,42 @@ select {
   font: inherit;
 }
 
+/* Local code font */
+@font-face {
+  font-family: 'Jetendard';
+  src: url('/fonts/jetendard/Jetendard-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+3130-318F, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF, U+F900-FAFF, U+FF00-FFEF;
+}
+
 /* CSS Custom Properties — Light theme defaults */
 :root {
-  --color-bg: #f6f4ee;
-  --color-surface: #fbfaf6;
-  --color-surface-muted: #f0ede5;
-  --color-text: #1f241f;
-  --color-text-secondary: #596155;
-  --color-accent: #00a86b;
-  --color-accent-soft: rgba(0, 168, 107, 0.12);
-  --color-border: #d8d3c7;
-  --color-border-strong: #b9b3a6;
-  --color-code-bg: #efebe2;
-  --color-blockquote-bg: #f3f0e8;
-  --color-tag-bg: #efebe2;
-  --color-tag-text: #596155;
-  --color-hover-bg: #ece7dc;
+  --color-bg: #fffdf4;
+  --color-surface: #fff8e6;
+  --color-surface-muted: #f5eddb;
+  --color-text: #080807;
+  --color-text-secondary: #4f4b42;
+  --color-accent: #007a4d;
+  --color-accent-soft: rgba(0, 122, 77, 0.12);
+  --color-border: #d8cfb9;
+  --color-border-strong: #aaa18d;
+  --color-code-bg: #f2ead6;
+  --color-blockquote-bg: #f5eddb;
+  --color-tag-bg: #f2ead6;
+  --color-tag-text: #4f4b42;
+  --color-hover-bg: #f2ead6;
 
-  --font-sans: 'Google Sans Flex', 'Google Sans', 'Google Sans Text', 'Pretendard Variable', 'Pretendard', -apple-system, system-ui, sans-serif;
-  --font-serif: 'Google Sans Flex', 'Google Sans', 'Google Sans Text', 'Pretendard Variable', 'Pretendard', Georgia, serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+  --font-prose: var(--font-sans);
+  --font-title: var(--font-sans);
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'JetBrains Mono', 'Jetendard', monospace;
 
-  --max-width: 48rem;
+  --max-width: clamp(46rem, 58vw, 50rem);
+  --code-block-padding: 1rem 1.125rem;
+  --code-block-line-height: 1.55;
+  --code-block-radius: 8px;
 
   /* Vim UI — glassmorphism */
   --vim-overlay-bg: rgba(0, 0, 0, 0.35);
@@ -65,25 +79,24 @@ select {
 
 /* Base typography — fluid scaling
  *
- * Root font: 16px (375vw) → 18px (1440vw) via clamp().
+ * Root font: 16px (375vw) → 17px (1440vw) via clamp().
  * Uses rem so browser font-size preferences are respected (WCAG).
- * Headings scale more aggressively than body (Discord-style).
- * Spacing uses rem (tied to root) so it stays proportionally wider
- * on small screens where text is smaller — improves scan-ability.
+ * Prose width grows with the viewport, then caps before long-form text
+ * turns into a full-width scan line on large desktop displays.
  *
  * References:
- *   Material Design 3 — 16sp base, 18sp for OLED
- *   LearnUI — 16-18px body for responsive, 18-24px for long-form
+ *   Material Design 3 — 16sp base
+ *   Long-form reading guidance — 16-18px body and 45-90 chars per line
  *   WCAG 2.2 — 4.5:1 contrast, 200% zoom, 45-75 char line length
  */
 html {
-  font-size: clamp(1rem, 0.188vw + 0.956rem, 1.125rem);
+  font-size: clamp(1rem, 0.094vw + 0.978rem, 1.0625rem);
   scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--color-bg);
-  background-image: var(--body-gradient, linear-gradient(to bottom, rgba(0, 168, 107, 0.025), transparent 220px));
+  background-image: var(--body-gradient, none);
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.6;
@@ -92,6 +105,7 @@ body {
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Layout wrapper */
@@ -115,35 +129,36 @@ a:hover {
 /* Code */
 code {
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.9em;
   background-color: var(--color-code-bg);
   padding: 0.15em 0.35em;
   border-radius: 3px;
   border: 1px solid var(--color-border);
+  font-variant-ligatures: none;
 }
 
 pre:not(.shiki):not(.astro-code) {
   background-color: var(--color-code-bg);
   border: 1px solid var(--color-border);
-  border-radius: 6px;
-  padding: var(--spacing-lg);
+  border-radius: var(--code-block-radius);
+  padding: var(--code-block-padding);
   overflow-x: auto;
-  line-height: 1.6;
+  line-height: var(--code-block-line-height);
 }
 
 pre:not(.shiki):not(.astro-code) code {
   background: none;
   border: none;
   padding: 0;
-  font-size: 0.875rem;
+  font-size: 0.88em;
 }
 
 pre.shiki,
 pre.astro-code {
-  border-radius: 8px;
+  border-radius: var(--code-block-radius);
   overflow-x: auto;
-  line-height: 1.5;
-  padding: 1.25rem 1.5rem;
+  line-height: var(--code-block-line-height);
+  padding: var(--code-block-padding);
   margin: 1.5em 0;
   background-color: var(--code-block-bg, var(--color-code-bg));
   color: var(--code-block-fg, inherit);
@@ -156,16 +171,17 @@ pre.astro-code code {
   padding: 0;
   border-radius: 0;
   color: inherit;
-  font-size: 0.82em;
+  font-size: 0.87em;
+  font-variant-ligatures: none;
 }
 
 /* Code block theme — light mode */
 pre.shiki,
 pre.astro-code {
-  --code-block-bg: #fff9f1;
-  --code-block-fg: #403e41;
-  --code-block-muted: #8d8077;
-  --code-block-border: #eadfd4;
+  --code-block-bg: #fff8e6;
+  --code-block-fg: #24211d;
+  --code-block-muted: #7a7164;
+  --code-block-border: #d8cfb9;
   --code-block-accent: #ff5f87;
   --code-block-success-bg: #f0fdf4;
   border: 1px solid var(--code-block-border);
@@ -175,10 +191,10 @@ pre.astro-code {
 /* Code block theme — dark mode */
 [data-theme='dark'] pre.shiki,
 [data-theme='dark'] pre.astro-code {
-  --code-block-bg: #000000;
-  --code-block-fg: #f8f8f2;
-  --code-block-muted: #8f8b7a;
-  --code-block-border: #273128;
+  --code-block-bg: #080808;
+  --code-block-fg: #eee7d8;
+  --code-block-muted: #a69e8c;
+  --code-block-border: #2b2b2b;
   --code-block-accent: #66d9ef;
   --code-block-success-bg: rgba(34, 197, 94, 0.1);
 }

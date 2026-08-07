@@ -2,24 +2,24 @@
 [data-theme='dark'] {
   --color-bg: #000000;
   --color-surface: #0a0a0a;
-  --color-surface-muted: #111111;
-  --color-text: #e0e0e0;
-  --color-text-secondary: #8c8c8c;
-  --color-accent: #00ff88;
-  --color-accent-soft: rgba(0, 255, 136, 0.12);
-  --color-border: #222222;
-  --color-border-strong: #2f2f2f;
-  --color-code-bg: #0a0a0a;
+  --color-surface-muted: #151515;
+  --color-text: #eee7d8;
+  --color-text-secondary: #aaa295;
+  --color-accent: #3ddc97;
+  --color-accent-soft: rgba(61, 220, 151, 0.13);
+  --color-border: #2b2b2b;
+  --color-border-strong: #444444;
+  --color-code-bg: #080808;
   --color-blockquote-bg: #0a0a0a;
-  --color-tag-bg: #121212;
-  --color-tag-text: #d0d0d0;
-  --color-hover-bg: #161616;
+  --color-tag-bg: #080808;
+  --color-tag-text: #d5cbbc;
+  --color-hover-bg: #151515;
 
   --body-gradient: none;
 
   /* Vim UI — dark overrides */
   --vim-overlay-bg: rgba(0, 0, 0, 0.5);
-  --vim-panel-bg: rgba(10, 10, 10, 0.85);
+  --vim-panel-bg: rgba(12, 12, 12, 0.85);
   --vim-panel-border: rgba(255, 255, 255, 0.08);
   --vim-highlight-bg: rgba(255, 214, 0, 0.2);
   --vim-highlight-active-bg: rgba(255, 165, 0, 0.45);

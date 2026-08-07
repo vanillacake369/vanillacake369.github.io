@@ -1,5 +1,5 @@
 .prose {
-  font-family: var(--font-serif);
+  font-family: var(--font-prose);
   font-size: var(--prose-body);
   line-height: var(--prose-line-height);
   color: var(--color-text);
@@ -9,7 +9,7 @@
 
 .prose p {
   margin-top: 0;
-  margin-bottom: 1.25em;
+  margin-bottom: 1.3em;
 }
 
 .prose br {
@@ -33,7 +33,7 @@
   font-size: var(--prose-h1);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   margin-top: 3.5rem;
   margin-bottom: 0.85rem;
 }
@@ -46,7 +46,7 @@
   font-size: var(--prose-h2);
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   margin-top: 3.5rem;
   margin-bottom: 0.75rem;
 }
@@ -55,7 +55,7 @@
   font-size: var(--prose-h3);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   margin-top: 2.5rem;
   margin-bottom: 0.5rem;
 }
@@ -67,6 +67,26 @@
   letter-spacing: 0em;
   margin-top: 2rem;
   margin-bottom: 0.4rem;
+  color: var(--color-text-secondary);
+}
+
+.prose h5 {
+  font-size: var(--prose-h5);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  margin-top: 1.75rem;
+  margin-bottom: 0.35rem;
+  color: var(--color-text-secondary);
+}
+
+.prose h6 {
+  font-size: var(--prose-h6);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  margin-top: 1.5rem;
+  margin-bottom: 0.3rem;
   color: var(--color-text-secondary);
 }
 
@@ -89,7 +109,7 @@
   padding: 0.75em 1em;
   border-radius: 0 4px 4px 0;
   color: var(--color-text-secondary);
-  font-style: italic;
+  font-style: normal;
 }
 
 .prose blockquote p {
@@ -105,11 +125,6 @@
 }
 
 .prose pre:not(.shiki):not(.astro-code) {
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  padding: var(--spacing-lg);
-  overflow-x: auto;
-  line-height: 1.6;
   margin: 1.5em 0;
 }
 
