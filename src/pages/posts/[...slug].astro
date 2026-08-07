@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import TOC from '../../components/TOC.astro';
 import { slugify, createPost } from '../../modules/post/model';
 import { extractSeries } from '../../modules/taxonomy/model';
 
@@ -43,9 +42,9 @@ const { title, description, date, updatedDate, tags, lang, heroImage, series } =
   lang={lang}
   heroImage={heroImage}
   currentSlug={slugify(entry.id)}
+  tocHeadings={headings}
   seriesPosts={seriesPosts}
   seriesSlug={seriesSlug}
 >
-  <TOC headings={headings} slot="toc" />
   <Content />
 </PostLayout>

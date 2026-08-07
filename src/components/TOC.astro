@@ -1,11 +1,9 @@
 ---
 // TOC.astro
 // Table of Contents component that accepts Astro's getHeadings() output.
-// - Sticky on desktop (right side)
-// - Highlights the current section via IntersectionObserver
-// - Collapsible on mobile
+// - Hover/scroll rail on desktop
 
-import { translations } from '../i18n/translations';
+import { createTocViewModel, type TocVariant } from '../modules/toc/model';
 
 export interface Heading {
   depth: number;
@@ -15,26 +13,17 @@ export interface Heading {
 
 interface Props {
   headings: Heading[];
+  variant?: TocVariant;
 }
 
-const { headings } = Astro.props;
-
-// Include h1-h4
-const filtered = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
+const { headings, variant = 'side' } = Astro.props;
+const toc = createTocViewModel(headings, variant);
 ---
 
-{filtered.length > 0 && (
-  <nav class="toc" aria-label="Table of contents">
-    <button class="toc-toggle" aria-expanded="true" aria-controls="toc-list">
-      <span
-        data-i18n="toc.title"
-        data-i18n-ko={translations.ko['toc.title']}
-        data-i18n-en={translations.en['toc.title']}
-      >{translations.ko['toc.title']}</span>
-      <span class="toc-toggle-icon" aria-hidden="true">▾</span>
-    </button>
-    <ol id="toc-list" class="toc-list">
-      {filtered.map((h) => (
+{toc.headings.length > 0 && (
+  <nav class={`toc toc-${toc.variant}`} aria-label="Table of contents" data-toc-variant={toc.variant}>
+    <ol id={toc.listId} class="toc-list">
+      {toc.headings.map((h) => (
         <li class={`toc-item toc-depth-${h.depth}`}>
           <a class="toc-link" href={`#${h.slug}`} data-slug={h.slug}>
             {h.text}
@@ -56,36 +45,10 @@ const filtered = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
     line-height: 1.5;
   }
 
-  .toc-toggle {
-    display: none;
-    width: 100%;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-align: left;
-    padding: 0.25rem 0;
-    color: inherit;
-  }
-
-  .toc-toggle-icon {
-    float: right;
-    transition: transform 0.2s ease;
-  }
-
-  .toc-toggle[aria-expanded='false'] .toc-toggle-icon {
-    transform: rotate(-90deg);
-  }
-
   .toc-list {
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-
-  .toc-list[hidden] {
-    display: none;
   }
 
   .toc-item {
@@ -115,14 +78,21 @@ const filtered = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
     padding-left: 2.25rem;
   }
 
+  .toc-depth-5 {
+    padding-left: 3rem;
+  }
+
+  .toc-depth-6 {
+    padding-left: 3.75rem;
+  }
+
   .toc-link {
     display: block;
     padding: 0.15rem 0.4rem;
-    border-left: 2px solid transparent;
     color: inherit;
     text-decoration: none;
     opacity: 0.65;
-    transition: opacity 0.15s ease, border-color 0.15s ease;
+    transition: opacity 0.15s ease, color 0.15s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -133,7 +103,7 @@ const filtered = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
   }
 
   .toc-link.active {
-    border-left-color: currentColor;
+    color: var(--color-text);
     opacity: 1;
     font-weight: 500;
   }
@@ -144,98 +114,9 @@ const filtered = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
       max-height: none;
       margin-bottom: 0;
     }
-
-    .toc-toggle {
-      display: block;
-    }
-
     .toc-list {
       max-height: 50vh;
       overflow-y: auto;
     }
   }
 </style>
-
-<script>
-  // Collapsible toggle on mobile
-  const toggle = document.querySelector<HTMLButtonElement>('.toc-toggle');
-  const list = document.getElementById('toc-list');
-
-  if (toggle && list) {
-    // Start collapsed when toggle is visible (inline mode)
-    if (window.getComputedStyle(toggle).display !== 'none') {
-      toggle.setAttribute('aria-expanded', 'false');
-      list.hidden = true;
-    }
-
-    toggle.addEventListener('click', () => {
-      const expanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!expanded));
-      list.hidden = expanded;
-    });
-  }
-
-  // Highlight active section via IntersectionObserver
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
-
-  if (links.length > 0) {
-    const slugToLink = new Map<string, HTMLAnchorElement>();
-    for (const link of links) {
-      const slug = link.dataset.slug;
-      if (slug) slugToLink.set(slug, link);
-    }
-
-    const headingElements = Array.from(
-      document.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]'),
-    );
-
-    let activeSlug = '';
-
-    function setActive(slug: string): void {
-      if (slug === activeSlug) return;
-      activeSlug = slug;
-      for (const link of links) {
-        link.classList.remove('active');
-      }
-      const active = slugToLink.get(slug);
-      if (active) {
-        active.classList.add('active');
-        // Scroll the TOC panel so the active item is visible (within container only)
-        const tocContainer = active.closest('.toc');
-        if (tocContainer) {
-          const containerRect = tocContainer.getBoundingClientRect();
-          const activeRect = active.getBoundingClientRect();
-          if (activeRect.top < containerRect.top || activeRect.bottom > containerRect.bottom) {
-            tocContainer.scrollTop += activeRect.top - containerRect.top - containerRect.height / 2;
-          }
-        }
-      }
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive((entry.target as HTMLElement).id);
-          }
-        }
-      },
-      {
-        rootMargin: '0px 0px -60% 0px',
-        threshold: 0,
-      },
-    );
-
-    for (const el of headingElements) {
-      observer.observe(el);
-    }
-
-    // When scrolled to bottom, activate the last visible heading
-    window.addEventListener('scroll', () => {
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 10;
-      if (atBottom && headingElements.length > 0) {
-        setActive(headingElements[headingElements.length - 1].id);
-      }
-    }, { passive: true });
-  }
-</script>

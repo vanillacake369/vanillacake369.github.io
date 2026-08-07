@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { renderMarkdownHtml } from '../../shared/markdown/pipeline.mjs';
 
 // ---------------------------------------------------------------------------
 // Helpers that mirror the logic in MermaidInit.astro and CodeCopyButton.astro
@@ -30,7 +31,7 @@ interface Heading {
 
 function extractTocHeadings(container: Element): Heading[] {
   const els = Array.from(
-    container.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6'),
+    container.querySelectorAll<HTMLElement>('.post-body :is(h1, h2, h3, h4, h5, h6)[id]'),
   );
   return els
     .filter((el) => el.id)
@@ -39,7 +40,7 @@ function extractTocHeadings(container: Element): Heading[] {
       slug: el.id,
       text: el.textContent?.trim() ?? '',
     }))
-    .filter((h) => h.depth >= 2 && h.depth <= 4);
+    .filter((h) => h.depth >= 1 && h.depth <= 6);
 }
 
 // ---------------------------------------------------------------------------
@@ -156,6 +157,26 @@ describe('CodeCopyButton — clipboard logic', () => {
 // TOC heading extraction tests
 // ---------------------------------------------------------------------------
 
+describe('Markdown heading rendering', () => {
+  it('renders markdown h1-h6 elements', async () => {
+    const html = await renderMarkdownHtml([
+      '# H1',
+      '## H2',
+      '### H3',
+      '#### H4',
+      '##### H5',
+      '###### H6',
+    ].join('\n\n'));
+
+    expect(html).toContain('<h1>H1</h1>');
+    expect(html).toContain('<h2>H2</h2>');
+    expect(html).toContain('<h3>H3</h3>');
+    expect(html).toContain('<h4>H4</h4>');
+    expect(html).toContain('<h5>H5</h5>');
+    expect(html).toContain('<h6>H6</h6>');
+  });
+});
+
 describe('TOC — heading extraction logic', () => {
   let container: HTMLDivElement;
 
@@ -163,25 +184,34 @@ describe('TOC — heading extraction logic', () => {
     container = document.createElement('div');
   });
 
-  it('extracts h2-h4 headings with ids', () => {
+  it('extracts h1-h6 headings with ids from the post body', () => {
     container.innerHTML = `
-      <h1 id="title">Title</h1>
-      <h2 id="intro">Introduction</h2>
-      <h3 id="sub">Sub-section</h3>
-      <h4 id="deep">Deep</h4>
-      <h5 id="too-deep">Too Deep</h5>
+      <h1 id="page-title">Page Title</h1>
+      <article class="post-body">
+        <h1 id="title">Title</h1>
+        <h2 id="intro">Introduction</h2>
+        <h3 id="sub">Sub-section</h3>
+        <h4 id="deep">Deep</h4>
+        <h5 id="detail">Detail</h5>
+        <h6 id="too-deep">Too Deep</h6>
+      </article>
     `;
     const headings = extractTocHeadings(container);
-    expect(headings).toHaveLength(3);
-    expect(headings[0]).toEqual({ depth: 2, slug: 'intro', text: 'Introduction' });
-    expect(headings[1]).toEqual({ depth: 3, slug: 'sub', text: 'Sub-section' });
-    expect(headings[2]).toEqual({ depth: 4, slug: 'deep', text: 'Deep' });
+    expect(headings).toHaveLength(6);
+    expect(headings[0]).toEqual({ depth: 1, slug: 'title', text: 'Title' });
+    expect(headings[1]).toEqual({ depth: 2, slug: 'intro', text: 'Introduction' });
+    expect(headings[2]).toEqual({ depth: 3, slug: 'sub', text: 'Sub-section' });
+    expect(headings[3]).toEqual({ depth: 4, slug: 'deep', text: 'Deep' });
+    expect(headings[4]).toEqual({ depth: 5, slug: 'detail', text: 'Detail' });
+    expect(headings[5]).toEqual({ depth: 6, slug: 'too-deep', text: 'Too Deep' });
   });
 
   it('excludes headings without ids', () => {
     container.innerHTML = `
-      <h2>No id here</h2>
-      <h2 id="has-id">Has ID</h2>
+      <article class="post-body">
+        <h2>No id here</h2>
+        <h2 id="has-id">Has ID</h2>
+      </article>
     `;
     const headings = extractTocHeadings(container);
     expect(headings).toHaveLength(1);
@@ -189,16 +219,18 @@ describe('TOC — heading extraction logic', () => {
   });
 
   it('returns empty array when no qualifying headings exist', () => {
-    container.innerHTML = `<p>Just a paragraph</p>`;
+    container.innerHTML = `<article class="post-body"><p>Just a paragraph</p></article>`;
     expect(extractTocHeadings(container)).toHaveLength(0);
   });
 
   it('preserves heading order', () => {
     container.innerHTML = `
-      <h2 id="a">A</h2>
-      <h3 id="b">B</h3>
-      <h2 id="c">C</h2>
-      <h4 id="d">D</h4>
+      <article class="post-body">
+        <h2 id="a">A</h2>
+        <h3 id="b">B</h3>
+        <h2 id="c">C</h2>
+        <h4 id="d">D</h4>
+      </article>
     `;
     const slugs = extractTocHeadings(container).map((h) => h.slug);
     expect(slugs).toEqual(['a', 'b', 'c', 'd']);
@@ -206,11 +238,16 @@ describe('TOC — heading extraction logic', () => {
 
   it('computes correct depth from heading tag', () => {
     container.innerHTML = `
-      <h2 id="h2">H2</h2>
-      <h3 id="h3">H3</h3>
-      <h4 id="h4">H4</h4>
+      <article class="post-body">
+        <h1 id="h1">H1</h1>
+        <h2 id="h2">H2</h2>
+        <h3 id="h3">H3</h3>
+        <h4 id="h4">H4</h4>
+        <h5 id="h5">H5</h5>
+        <h6 id="h6">H6</h6>
+      </article>
     `;
     const depths = extractTocHeadings(container).map((h) => h.depth);
-    expect(depths).toEqual([2, 3, 4]);
+    expect(depths).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });

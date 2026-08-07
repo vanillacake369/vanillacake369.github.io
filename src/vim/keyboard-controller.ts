@@ -4,6 +4,7 @@
 import type { VimMode, WhichKeyGroup } from "./types";
 import type { Theme } from "../domain/theme";
 import { toggleTheme as domainToggleTheme } from "../domain/theme";
+import { TOC_HEADING_SELECTOR } from "../modules/toc/model";
 import * as vimSearch from "./vim-search";
 import * as fuzzyFinder from "./fuzzy-finder";
 import * as whichKey from "./which-key";
@@ -104,7 +105,7 @@ let cachedHeadings: HTMLElement[] | null = null;
 function getHeadings(): HTMLElement[] {
     if (cachedHeadings === null) {
         cachedHeadings = Array.from(
-            document.querySelectorAll("h2[id], h3[id], h4[id]"),
+            document.querySelectorAll(TOC_HEADING_SELECTOR),
         );
     }
     return cachedHeadings;
