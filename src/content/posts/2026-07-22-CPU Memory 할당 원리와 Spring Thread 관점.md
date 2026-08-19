@@ -5,7 +5,7 @@ lang: ko
 draft: true
 ---
 
-# Why? 왜 배움?
+# Spring 설정 아래의 Linux 자원
 
 Spring Boot 애플리케이션을 실행하는 명령은 단순하다.
 
@@ -24,11 +24,11 @@ java -Xms512m -Xmx1024m -jar app.jar
 >
 > Java code가 실행되더라도 OS가 관리하는 기본 단위는 process, thread, virtual memory area, page다. JVM은 이 단위 위에 heap, stack, class metadata, Java thread를 만든다. 이 배경을 알고 있으면 Spring 설정이 어느 계층의 자원을 바꾸는지 분리해서 읽을 수 있다.
 
-핵심 질문은 하나다. Spring에서 thread와 memory를 조정할 때, 실제로 어느 Linux/JVM 자원을 움직이고 있는가.
+이 글에서 붙잡고 싶은 질문은 하나다. Spring에서 thread와 memory를 조정할 때, 실제로 어느 Linux/JVM 자원을 움직이고 있는가.
 
-# What? 뭘 배움?
+# process, memory, thread를 차례로 보기
 
-## 들어가며 — Spring 설정 아래에는 process 문제가 있다 🗺️
+## Spring 설정 아래에는 process 문제가 있다 🗺️
 
 Spring 설정을 바꾸는 순간 실제로 움직이는 대상은 Spring 객체만이 아니다. Thread 수를 늘리면 Linux가 배정해야 할 실행 단위가 늘고, heap을 키우면 process가 사용할 수 있는 memory 예산이 바뀌며, connection pool을 키우면 DB 앞에서 동시에 대기할 수 있는 요청 수가 달라진다.
 
@@ -47,7 +47,7 @@ flowchart TD
     SPRING --> VT["Virtual Thread<br/>carrier, heap stack chunk"]
 ```
 
-이 그림은 기술 키워드의 순서가 아니라 운영 판단이 내려가는 방향이다. Memory 문제는 process의 주소 공간에서 시작하고, CPU 문제는 scheduler가 다루는 task에서 시작한다. JVM은 이 조건 위에 heap, stack, metaspace, GC를 만들고, Spring은 그 자원을 요청 처리 시간 동안 점유한다.
+이 그림은 기술 키워드를 나열하려는 것이 아니라, 운영 중 어디서부터 의심할지 정리하려는 것이다. Memory 문제는 process의 주소 공간에서 시작하고, CPU 문제는 scheduler가 다루는 task에서 시작한다. JVM은 이 조건 위에 heap, stack, metaspace, GC를 만들고, Spring은 그 자원을 요청 처리 시간 동안 점유한다.
 
 ## Virtual Memory는 process memory 문제를 해결한다 🧠
 
@@ -97,7 +97,7 @@ Mapping이 없거나 아직 RAM에 올라오지 않은 page라면 page fault가 
 >
 > MMU는 virtual address를 physical address로 변환하는 hardware다. TLB는 최근 주소 변환 결과를 저장하는 작은 cache다. Page fault는 필요한 mapping이나 physical page가 아직 준비되지 않았을 때 kernel이 개입하는 예외 경로다.[^linux-page-tables]
 
-이 구조는 성능 지표와도 연결된다. Working set이 커져 TLB hit 비율이 낮아지면 page table walk가 늘어난다. 필요한 page가 RAM에 없거나 lazy allocation이 처음 실제 접근을 만났다면 page fault 경로가 실행된다. 그래서 memory 문제는 heap 사용량 하나가 아니라 RSS, page fault, TLB miss, allocation pattern을 함께 봐야 한다.
+이 구조를 알고 나면 성능 지표도 다르게 보인다. Working set이 커져 TLB hit 비율이 낮아지면 page table walk가 늘어난다. 필요한 page가 RAM에 없거나 lazy allocation이 처음 실제 접근을 만났다면 page fault 경로가 실행된다. 그래서 memory 문제는 heap 사용량 하나가 아니라 RSS, page fault, TLB miss, allocation pattern을 함께 봐야 한다.
 
 Memory fragmentation도 같은 이유로 다시 읽힌다. Virtual memory는 흩어진 physical page를 연속된 virtual range처럼 보여줄 수 있으므로 일반적인 application allocation은 물리적으로 연속될 필요가 적다. 하지만 device DMA buffer나 huge page처럼 큰 physical contiguous range가 필요하면 fragmentation이 문제가 되고, Linux는 compaction으로 이를 완화한다.[^linux-mm-concepts]
 
@@ -418,7 +418,7 @@ jcmd "$PID" Thread.dump_to_file -format=json /tmp/threads.json
 
 비교할 값은 throughput 하나가 아니다. OS thread 수, process RSS, heap 사용량, GC, HikariCP pending, DB active session, CPU 사용률을 함께 본다. Virtual thread가 효과적이면 blocking 대기에서 platform thread 점유가 줄어든다. DB connection이나 DB CPU가 병목이면 처리량은 제한된다.
 
-# How? 어떻게 종합 검증할 것인가?
+# 같은 부하로 하나씩 바꿔보기
 
 각 계층의 작은 실습은 관측 지점을 분리하기 위한 것이다. 마지막에는 같은 부하를 유지한 채 설정 하나만 바꾸고, Linux, JVM, Spring, DB 지표를 같은 표에 놓는다.
 
@@ -452,7 +452,7 @@ keep or rollback
 
 좋은 실험은 값을 크게 바꾸는 실험이 아니라 원인을 하나씩 지우는 실험이다. CPU, memory, thread, connection, queue가 서로 다른 계층의 자원이라는 점을 유지하면 Spring 설정의 의미가 분리된다.
 
-# Remark
+# 정리
 
 본문에서 다룬 흐름을 표로 요약한다.
 
