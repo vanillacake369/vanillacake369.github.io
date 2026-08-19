@@ -5,7 +5,7 @@ lang: ko
 draft: true
 ---
 
-# Why?
+# 배포 명령 하나로는 부족했던 이유
 
 GIS API를 Kubernetes에 올릴 때 가장 먼저 보이는 문제는 컨테이너 이미지와 manifest가 서로 다른 속도로 움직인다는 점이다.
 
@@ -26,11 +26,11 @@ flowchart LR
     MANIFEST -.ConfigMap Secret.-> ROLLOUT
 ```
 
-이미지는 실행 파일을 운반하는 artifact다. Harbor는 그 artifact를 저장하고 접근 권한을 관리한다. Skaffold는 이미지 태그와 Kubernetes manifest를 같은 변경 단위로 렌더링하고 배포한다. Kubernetes는 Pod를 실행하지만, 실행 성공과 서비스 검증은 별도의 문제다.
+이 글에서는 이미지를 실행 파일을 운반하는 artifact로 보고, Harbor는 저장과 권한 경계로 본다. Skaffold는 이미지 태그와 Kubernetes manifest를 같은 변경 단위로 묶어주는 도구로 다룬다. Kubernetes는 Pod를 실행하지만, 실행 성공과 서비스 검증은 별도의 문제로 분리한다.
 
 이 구조에서 중요한 질문은 하나다. “어떤 명령이 어느 경계까지만 증명하는가.” 이 질문을 기준으로 build, push, render, rollout, smoke, observability를 분리하면 배포 실패가 어느 층에서 발생했는지 좁힐 수 있다.
 
-# What?
+# 이미지, manifest, rollout을 나누어 보기
 
 ## 이미지는 실행 파일이 아니라 배포 계약이다 📦
 
@@ -110,7 +110,7 @@ flowchart TD
 
 builder는 robot account로 Harbor에 push한다. Kubernetes Pod는 직접 Harbor credential을 알지 않는다. Pod spec 또는 ServiceAccount가 `imagePullSecrets`를 참조하고, kubelet이 그 secret을 사용해 private registry 이미지를 pull한다. Kubernetes 문서도 private registry 이미지를 실행할 때 Pod에 `imagePullSecrets`를 지정하는 방식을 설명한다.[^k8s-private-registry]
 
-예시 manifest의 핵심은 ServiceAccount에 pull secret을 연결하는 것이다.
+예시 manifest에서 먼저 볼 부분은 ServiceAccount에 pull secret을 연결하는 지점이다.
 
 ```yaml
 apiVersion: v1
@@ -146,7 +146,7 @@ kubectl -n tonys-gis get secret harbor-tonys-gis-pull
 
 ## Skaffold는 image와 manifest의 결합을 관리한다 🧩
 
-Kubernetes manifest에는 image reference가 들어간다. 문제는 그 reference가 build 결과와 동기화되어야 한다는 점이다. Skaffold는 Kubernetes 애플리케이션의 build, push, deploy workflow를 자동화하는 도구이며, artifact와 deployer를 같은 설정 파일에서 관리한다.[^skaffold]
+Kubernetes manifest에는 image reference가 들어간다. 여기서 자주 생기는 문제는 그 reference가 build 결과와 동기화되어야 한다는 점이다. Skaffold는 Kubernetes 애플리케이션의 build, push, deploy workflow를 자동화하는 도구이며, artifact와 deployer를 같은 설정 파일에서 관리한다.[^skaffold]
 
 예시 설정은 `envTemplate` tag policy, custom build command, kustomize manifest, kubectl deployer를 함께 둔다.
 
@@ -266,7 +266,7 @@ just observability-render
 just verify-manifests
 ```
 
-정적 audit은 Deployment, Service, ServiceAccount, HTTPRoute, ConfigMap, image pull secret 참조, probe, graceful shutdown, NetworkPolicy, observability resource가 렌더링 결과에 존재하는지 확인한다. 이 검증은 “manifest 구조가 의도와 맞다”만 증명한다. 실제 cluster에서 Pod가 뜨고 request를 처리한다는 증거는 아니다.
+정적 audit은 Deployment, Service, ServiceAccount, HTTPRoute, ConfigMap, image pull secret 참조, probe, graceful shutdown, NetworkPolicy, observability resource가 렌더링 결과에 존재하는지 확인한다. 다만 이 단계는 “manifest 구조가 의도와 맞다”만 보여준다. 실제 cluster에서 Pod가 뜨고 request를 처리한다는 증거는 아니다.
 
 ## rollout은 적용이 아니라 수렴 확인이다 🚦
 
@@ -352,9 +352,9 @@ GRAFANA_URL='<grafana-url>' \
 just verify-observability 'https://api.example.internal/tonys-gis'
 ```
 
-이 검증은 readiness와 Prometheus endpoint를 호출한 뒤, 성공 요청과 실패 요청을 발생시킨다. 그 다음 Prometheus에서 metric sample을 조회하고, Loki에서 trace ID가 포함된 log를 찾고, Tempo에서 같은 trace를 조회하고, Grafana dashboard가 기대 panel과 query를 갖는지 확인한다. dashboard를 만들었다는 사실이 아니라 질의 가능한 데이터가 있다는 사실을 증거로 삼는다.
+여기서는 readiness와 Prometheus endpoint를 호출한 뒤, 성공 요청과 실패 요청을 발생시킨다. 그 다음 Prometheus에서 metric sample을 조회하고, Loki에서 trace ID가 포함된 log를 찾고, Tempo에서 같은 trace를 조회하고, Grafana dashboard가 기대 panel과 query를 갖는지 확인한다. dashboard를 만들었다는 사실이 아니라 질의 가능한 데이터가 있다는 사실을 증거로 삼는다.
 
-# How?
+# 배포 파이프라인을 작은 증거로 쪼개기
 
 ## 배포 파이프라인을 단계별 증거로 만든다 🧪
 
@@ -384,7 +384,7 @@ just verify-manifests
 just skaffold-render
 ```
 
-이 단계는 코드, jar, Kubernetes YAML, observability YAML, Skaffold render가 서로 깨지지 않았는지 확인한다. cluster 접근이 없어도 실행할 수 있으므로 가장 먼저 실패해야 하는 검증이다.
+이 단계에서는 코드, jar, Kubernetes YAML, observability YAML, Skaffold render가 서로 깨지지 않았는지 확인한다. cluster 접근이 없어도 실행할 수 있으므로 가장 먼저 실패해야 한다.
 
 ### 2. 이미지를 실제 실행 단위로 검증한다
 
@@ -436,7 +436,7 @@ just verify-observability 'https://api.example.internal/tonys-gis'
 
 metrics, logs, traces, dashboard가 모두 실제 질의로 확인되어야 한다. manifest render와 dashboard JSON parse는 필요한 검증이지만 충분한 검증은 아니다.
 
-# Remark
+# 정리
 
 GIS API 배포에서 피해야 할 판단은 “명령이 성공했으니 배포가 됐다”이다. `bootJar` 성공은 jar를 증명한다. image build 성공은 local image를 증명한다. image push 성공은 registry 저장을 증명한다. manifest render 성공은 YAML 생성을 증명한다. `kubectl apply` 성공은 API server가 요청을 받았음을 증명한다.
 
@@ -453,7 +453,7 @@ GIS API 배포에서 피해야 할 판단은 “명령이 성공했으니 배포
 | `verify-k8s-rollout`   | 주요 HTTP 기능     | metrics/logs/traces 조회 |
 | `verify-observability` | 관측 데이터 조회   | 장기 부하와 장애 복구    |
 
-좋은 배포 파이프라인은 빠른 명령 하나가 아니라, 각 경계에서 멈출 수 있는 증거의 체인이다. Harbor는 artifact와 권한 경계를 만들고, Skaffold는 image와 manifest의 결합을 관리하며, Kubernetes 검증은 실제 실행과 트래픽 경로를 확인한다. GIS API처럼 DB와 공간 쿼리에 의존하는 서비스에서는 smoke test와 observability query가 배포 판단의 마지막 경계가 된다.
+내가 원하는 배포 파이프라인은 빠른 명령 하나가 아니라, 각 경계에서 멈출 수 있는 증거의 체인이다. Harbor는 artifact와 권한 경계를 만들고, Skaffold는 image와 manifest의 결합을 관리하며, Kubernetes 검증은 실제 실행과 트래픽 경로를 확인한다. GIS API처럼 DB와 공간 쿼리에 의존하는 서비스에서는 smoke test와 observability query가 배포 판단의 마지막 경계가 된다.
 
 [^k8s-images]: [Kubernetes Documentation — Images](https://kubernetes.io/docs/concepts/containers/images/)
 
