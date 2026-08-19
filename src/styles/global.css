@@ -58,7 +58,7 @@ select {
   --font-title: var(--font-sans);
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'JetBrains Mono', 'Jetendard', monospace;
 
-  --max-width: clamp(46rem, 58vw, 50rem);
+  --max-width: clamp(48rem, 70vw, 58rem);
   --code-block-padding: 1rem 1.125rem;
   --code-block-line-height: 1.55;
   --code-block-radius: 8px;
@@ -112,7 +112,7 @@ body {
 .site-wrapper {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 var(--spacing-lg);
+  padding: 0 clamp(var(--spacing-md), 3vw, var(--spacing-xl));
   width: 100%;
 }
 
