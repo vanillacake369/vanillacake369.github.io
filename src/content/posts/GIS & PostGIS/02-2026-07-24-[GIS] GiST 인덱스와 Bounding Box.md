@@ -5,7 +5,7 @@ lang: ko
 draft: false
 ---
 
-# Why? 공간 인덱스가 있어도 왜 느릴 수 있는가
+# 공간 인덱스가 있어도 느릴 수 있었던 이유
 
 지도 화면에서 현재 viewport 안의 시설물을 조회한다고 가정한다. API는 왼쪽 아래 좌표와 오른쪽 위 좌표를 받고, 서버는 이 사각형과 겹치는 시설물, 도로, 행정구역을 찾는다.
 
@@ -24,14 +24,14 @@ flowchart TD
     PREDICATE --> RESULT["final rows"]
 ```
 
-`INDEX` 단계는 "정답이다"를 말하지 않는다. "정답일 가능성이 있다"를 말한다. `PREDICATE` 단계에서 실제 geometry 관계를 계산해야 결과가 확정된다. 이 구조 때문에 같은 결과 80건을 반환하더라도 후보가 100건인 plan과 50,000건인 plan의 비용은 다르다.
+`INDEX` 단계는 "정답이다"를 말하지 않는다. "정답일 가능성이 있다"를 말한다. `PREDICATE` 단계에서 실제 geometry 관계를 계산해야 결과가 확정된다. 그래서 같은 결과 80건을 반환하더라도 후보가 100건인 plan과 50,000건인 plan은 전혀 다른 비용을 만든다.
 
 > [!NOTE]
 > **Predicate**
 >
 > predicate는 참·거짓을 반환하는 조건 함수다. 공간 쿼리에서는 `ST_Intersects`, `ST_Contains`, `ST_DWithin` 같은 함수가 predicate 역할을 한다. bounding box overlap은 후보 조건이고, exact predicate는 업무 결과를 확정하는 조건이다.
 
-# What? GiST는 어떤 순서로 후보를 줄이는가
+# GiST는 어떤 순서로 후보를 줄이는가
 
 ## MBR은 geometry를 감싸는 최소 사각형이다 📦
 
@@ -174,7 +174,7 @@ flowchart TD
 >
 > PostgreSQL index는 access method만으로 동작하지 않는다. 데이터 타입별 operator class가 있어야 어떤 operator를 index 조건으로 사용할 수 있는지 알 수 있다. GiST가 framework라면 operator class는 타입별 비교 규칙과 tree 동작을 연결하는 계약이다.
 
-# How? plan에서 후보 비용을 확인한다
+# plan에서 후보 비용을 확인한다
 
 ## 작은 fixture로 후보와 결과를 분리한다 🧪
 
@@ -262,7 +262,7 @@ CREATE INDEX region_parts_geom_gix
 
 subdivide는 결과 의미를 바꾸지 않는 튜닝 버튼이 아니다. row 수가 늘고, join 또는 grouping 비용이 생기며, 원본 업무 객체와 part 사이의 매핑도 관리해야 한다. 큰 MBR 때문에 recheck 비용이 지배적일 때만 실험 대상으로 둔다.
 
-# Remark
+# 정리
 
 | 주제           | 핵심                                                         |
 | -------------- | ------------------------------------------------------------ |
