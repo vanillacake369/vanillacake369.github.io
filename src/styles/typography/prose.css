@@ -5,6 +5,8 @@
   color: var(--color-text);
   max-width: var(--max-width);
   margin: 0 auto;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
 .prose p {
@@ -27,6 +29,7 @@
   font-family: var(--font-sans);
   color: var(--color-text);
   scroll-margin-top: 5rem;
+  text-wrap: balance;
 }
 
 .prose h1 {
