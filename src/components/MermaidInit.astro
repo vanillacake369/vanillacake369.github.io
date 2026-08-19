@@ -20,6 +20,88 @@
     return MERMAID_RE.test(text);
   }
 
+  let activeMermaidTrigger: HTMLElement | null = null;
+
+  function closeMermaidDialog(dialog: HTMLElement): void {
+    dialog.remove();
+    document.body.classList.remove('mermaid-dialog-open');
+    activeMermaidTrigger?.focus();
+    activeMermaidTrigger = null;
+  }
+
+  function openMermaidDialog(source: HTMLElement): void {
+    const svg = source.querySelector('svg');
+    if (!svg) return;
+
+    activeMermaidTrigger = source;
+    let handleKeydown: ((event: KeyboardEvent) => void) | null = null;
+
+    const dialog = document.createElement('div');
+    dialog.className = 'mermaid-dialog';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', 'Mermaid diagram preview');
+
+    const panel = document.createElement('div');
+    panel.className = 'mermaid-dialog__panel';
+
+    const closeButton = document.createElement('button');
+    closeButton.className = 'mermaid-dialog__close';
+    closeButton.type = 'button';
+    closeButton.setAttribute('aria-label', 'Close diagram preview');
+    closeButton.textContent = 'x';
+
+    const viewport = document.createElement('div');
+    viewport.className = 'mermaid-dialog__viewport';
+    viewport.appendChild(svg.cloneNode(true));
+
+    panel.append(closeButton, viewport);
+    dialog.appendChild(panel);
+    document.body.appendChild(dialog);
+    document.body.classList.add('mermaid-dialog-open');
+    closeButton.focus();
+
+    const close = () => {
+      closeMermaidDialog(dialog);
+      if (handleKeydown) {
+        document.removeEventListener('keydown', handleKeydown);
+      }
+    };
+
+    closeButton.addEventListener('click', close);
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        close();
+      }
+    });
+
+    handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && document.body.contains(dialog)) {
+        close();
+      }
+    };
+    document.addEventListener('keydown', handleKeydown);
+  }
+
+  function enableMermaidLightbox(blocks: Element[]): void {
+    for (const block of blocks) {
+      if (!(block instanceof HTMLElement)) continue;
+
+      block.classList.add('mermaid--clickable');
+      block.setAttribute('role', 'button');
+      block.setAttribute('tabindex', '0');
+      block.setAttribute('aria-label', 'Open Mermaid diagram preview');
+
+      block.addEventListener('click', () => openMermaidDialog(block));
+      block.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openMermaidDialog(block);
+        }
+      });
+    }
+  }
+
   function renderMermaid(mermaid: MermaidAPI): void {
     const preTags = Array.from(document.querySelectorAll('pre'));
     const mermaidBlocks = preTags.filter(isMermaidCode);
@@ -37,7 +119,13 @@
       divBlocks.push(div);
     }
 
-    mermaid.run({ nodes: divBlocks });
+    mermaid.run({ nodes: divBlocks })
+      .then(() => {
+        enableMermaidLightbox(divBlocks);
+      })
+      .catch((error) => {
+        console.error('Failed to render Mermaid diagrams', error);
+      });
   }
 
   function loadMermaid(): void {
@@ -73,5 +161,94 @@
     border: 1px solid var(--color-border);
     border-radius: 6px;
     overflow-x: auto;
+  }
+
+  .mermaid--clickable {
+    cursor: zoom-in;
+  }
+
+  .mermaid--clickable:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  body.mermaid-dialog-open {
+    overflow: hidden;
+  }
+
+  .mermaid-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  .mermaid-dialog__panel {
+    position: relative;
+    width: min(96vw, 1400px);
+    max-height: 92vh;
+    padding: 3rem 1rem 1rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.34);
+  }
+
+  .mermaid-dialog__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    line-height: 1;
+  }
+
+  .mermaid-dialog__close:hover,
+  .mermaid-dialog__close:focus-visible {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .mermaid-dialog__viewport {
+    max-height: calc(92vh - 4rem);
+    overflow: auto;
+  }
+
+  .mermaid-dialog__viewport svg {
+    display: block;
+    width: max-content;
+    min-width: min(1100px, 100%);
+    max-width: none;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .mermaid-dialog {
+      padding: 0.5rem;
+    }
+
+    .mermaid-dialog__panel {
+      width: 100%;
+      max-height: 94vh;
+      padding: 2.75rem 0.75rem 0.75rem;
+    }
+
+    .mermaid-dialog__viewport {
+      max-height: calc(94vh - 3.5rem);
+    }
   }
 </style>
