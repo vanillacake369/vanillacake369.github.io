@@ -1,5 +1,5 @@
 ---
-description: 해외를 가든 잠깐 카페를 놀러나가든 홈랩 클러스터들을 껐다켰다 해보자
+description: Valkey 및 여러 OSS 컨트리뷰터이신 강대명 개발자님과 커피챗 내용을 정리해보았다
 tags: [journal]
 lang: ko
 draft: true
