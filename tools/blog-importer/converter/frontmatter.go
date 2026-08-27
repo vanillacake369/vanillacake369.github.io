@@ -16,7 +16,6 @@ type PostData struct {
 	Tags        []string
 	Category    string
 	Lang        string
-	Draft       bool
 	Body        string
 	Source      string // "notion" or "velog"
 }
@@ -47,7 +46,6 @@ func (p *PostData) ToMarkdown() string {
 		lang = "ko"
 	}
 	sb.WriteString(fmt.Sprintf("lang: %s\n", lang))
-	sb.WriteString(fmt.Sprintf("draft: %t\n", p.Draft))
 	sb.WriteString("---\n\n")
 
 	sb.WriteString(strings.TrimSpace(p.Body))

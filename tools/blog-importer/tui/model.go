@@ -312,7 +312,7 @@ func (m Model) View() string {
 					sb.WriteString("  " + dimStyle.Render("- "+e) + "\n")
 				}
 			}
-			sb.WriteString(dimStyle.Render("\nOutput: src/content/posts/") + "\n")
+			sb.WriteString(dimStyle.Render("\nOutput: src/content/posts/public/") + "\n")
 		}
 		sb.WriteString(helpStyle.Render("\nenter/q quit"))
 	}
@@ -395,7 +395,7 @@ func (m Model) loadPosts() tea.Cmd {
 
 func (m Model) importPosts() tea.Cmd {
 	return func() tea.Msg {
-		outDir := filepath.Join("..", "..", "src", "content", "posts")
+		outDir := filepath.Join("..", "..", "src", "content", "posts", "public")
 		if err := os.MkdirAll(outDir, 0o755); err != nil {
 			return importDoneMsg{errors: []string{"cannot create output dir: " + err.Error()}}
 		}
@@ -413,7 +413,6 @@ func (m Model) importPosts() tea.Cmd {
 			pd.Date = p.date
 			pd.Tags = p.tags
 			pd.Lang = "ko"
-			pd.Draft = false
 
 			switch p.source {
 			case "notion":
