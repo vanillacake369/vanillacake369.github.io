@@ -27,6 +27,12 @@ pnpm-debug.log*
 .vscode/
 .obsidian/
 
+# private blog drafts and assets
+/src/content/posts/private/
+/private-images/posts/
+*.private.md
+*.private.mdx
+
 # test artifacts
 screenshots/
 .playwright-mcp/

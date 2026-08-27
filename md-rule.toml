@@ -1,0 +1,13 @@
+[content]
+public_root = "src/content/posts/public"
+private_root = "src/content/posts/private"
+
+[assets]
+public_root = "public/images/posts"
+private_root = "private-images/posts"
+public_url_prefix = "/images/posts"
+legacy_url_prefixes = ["/images"]
+
+[identity]
+strategy = "collection-relative-id"
+grammar = "dated-title-v1"

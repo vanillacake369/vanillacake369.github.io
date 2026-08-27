@@ -1,9 +1,0 @@
-{
-  "kind": "astro-blog",
-  "contentRoot": "src/content/posts",
-  "publicRoot": "public",
-  "assetRoot": "public/images/posts",
-  "publicUrlPrefix": "/images/posts",
-  "legacyPublicUrlPrefix": "/images",
-  "identity": "file-stem"
-}
