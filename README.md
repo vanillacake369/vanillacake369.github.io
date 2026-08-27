@@ -90,10 +90,11 @@ npm test          # Run unit tests
 
 ### Create a post
 
-Add a `.md` or `.mdx` file under `src/content/posts/`:
+Add a `.md` or `.mdx` file under `src/content/posts/public/`:
 
 ```
-src/content/posts/my-new-post.md
+src/content/posts/public/2026-01-01-my-new-post.md
+src/content/posts/public/Series Name/01-2026-01-01-my-new-series-post.md
 ```
 
 ### Required frontmatter
@@ -106,7 +107,6 @@ date: 2026-05-13
 tags: [astro, typescript]
 category: engineering
 lang: ko # 'ko' or 'en'
-draft: false # true hides the post from production
 ---
 ```
 
@@ -121,12 +121,11 @@ Full frontmatter schema (defined in `src/content.config.ts`):
 | `tags`        | string[]         | no       | `[]`              |
 | `category`    | string           | no       | `"uncategorized"` |
 | `lang`        | `"ko"` \| `"en"` | no       | `"ko"`            |
-| `draft`       | boolean          | no       | `false`           |
 | `heroImage`   | string (path)    | no       | —                 |
 
 ### Obsidian workflow
 
-Symlink your Obsidian vault's posts folder into `src/content/posts/`, or copy files manually. After copying, run the markdown linter to fix image paths:
+Symlink your Obsidian vault's public posts folder into `src/content/posts/public/`, or copy files manually. Keep private posts under `src/content/posts/private/`. After copying, run the markdown linter to fix image paths:
 
 ```bash
 npm run lint:md:fix
@@ -134,19 +133,29 @@ npm run lint:md:fix
 
 ### Neovim Markdown image workflow
 
-이 저장소는 Neovim의 context-aware Markdown asset resolver를 기준으로 새 이미지 경로를 관리한다. 명시적 정책은 `.markdown-assets.json`에 있으며, Neovim은 이 파일을 구조 자동 감지보다 우선한다.
+이 저장소는 Neovim의 context-aware Markdown asset resolver를 기준으로 새 이미지 경로를 관리한다. 명시적 정책은 `md-rule.toml`에 있으며, Neovim은 이 파일을 구조 자동 감지보다 우선한다.
 
-새로 붙여넣는 이미지는 Markdown 파일의 file stem을 asset directory identity로 사용한다. frontmatter `slug`나 `title`은 이미지 디렉터리 결정에 사용하지 않는다.
+새로 붙여넣는 이미지는 Markdown 파일의 collection-relative identity를 asset directory identity로 사용한다. frontmatter `slug`나 `title`은 이미지 디렉터리 결정에 사용하지 않는다.
 
 ```text
 Markdown:
-src/content/posts/example.md
+src/content/posts/public/example.md
 
 Image file:
 public/images/posts/example/image-name.png
 
 Markdown link:
 /images/posts/example/image-name.png
+```
+
+Private Markdown:
+
+```text
+Markdown:
+src/content/posts/private/example.private.md
+
+Image file:
+private-images/posts/example.private/image-name.png
 ```
 
 기존 importer가 만든 `/images/velog/...`, `/images/notion/...`, `/images/rust-docs/...` 경로는 migration하지 않는다. 새 paste/open workflow만 `/images/posts/...` 규칙을 사용한다.
@@ -313,7 +322,7 @@ velog_cookie = access_token=your_jwt_here
 
 ### Output
 
-Imported posts are saved to `src/content/posts/` with proper frontmatter. Images land in `public/images/notion/`.
+Imported posts are saved to `src/content/posts/public/` with proper frontmatter. Images land in `public/images/notion/`.
 
 ---
 
