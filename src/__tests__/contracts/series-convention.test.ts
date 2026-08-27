@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, statSync } from 'fs';
 import path from 'path';
+import { POSTS_DIR } from '../helpers/collect-posts';
 import { SERIES } from '../../modules/taxonomy/model';
-
-const POSTS_DIR = path.resolve(process.cwd(), 'src/content/posts');
 
 const SERIES_FILE_RE = /^\d{2}-\d{4}-\d{2}-\d{2}-.+\.mdx?$/;
 

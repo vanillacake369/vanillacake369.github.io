@@ -3,7 +3,6 @@ import {
   createPost,
   excerptFromBody,
   extractTags,
-  filterPublished,
   slugify,
   sortPostsByDate,
 } from '../../modules/post/model';
@@ -29,16 +28,6 @@ describe('modules/post/model', () => {
     expect(post.date.getMonth()).toBe(4); // 0-indexed May
     expect(post.date.getDate()).toBe(8);
     expect(post.lang).toBe('ko');
-    expect(post.draft).toBe(false);
-  });
-
-  it('filters out drafts while preserving published posts', () => {
-    const posts = [
-      makePost({ slug: 'published', draft: false }),
-      makePost({ slug: 'draft', draft: true }),
-    ];
-
-    expect(filterPublished(posts).map((post) => post.slug)).toEqual(['published']);
   });
 
   it('extracts and counts tags from posts', () => {

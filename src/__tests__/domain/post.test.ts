@@ -6,7 +6,6 @@ import {
   createPost,
   excerptFromBody,
   sortPostsByDate,
-  filterPublished,
   filterByTag,
   extractTags,
   slugifyTag,
@@ -145,11 +144,6 @@ describe('createPost', () => {
     expect(post.lang).toBe('ko');
   });
 
-  it('defaults draft to false', () => {
-    const post = createPost(baseEntry);
-    expect(post.draft).toBe(false);
-  });
-
   it('returns a frozen object', () => {
     const post = createPost(baseEntry);
     expect(Object.isFrozen(post)).toBe(true);
@@ -253,16 +247,6 @@ describe('sortPostsByDate', () => {
     ];
     sortPostsByDate(posts);
     expect(posts[0].slug).toBe('a');
-  });
-});
-
-describe('filterPublished', () => {
-  it('excludes drafts', () => {
-    const posts = [
-      makePost({ slug: 'published', draft: false }),
-      makePost({ slug: 'draft', draft: true }),
-    ];
-    expect(filterPublished(posts).map((p) => p.slug)).toEqual(['published']);
   });
 });
 

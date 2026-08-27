@@ -8,7 +8,6 @@ export function makePost(overrides: Partial<Post> = {}): Post {
     date: new Date('2025-01-15'),
     tags: ['go', 'k8s'],
     lang: 'ko',
-    draft: false,
     ...overrides,
   };
 }

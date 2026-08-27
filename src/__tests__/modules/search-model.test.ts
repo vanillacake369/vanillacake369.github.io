@@ -2,18 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildSearchPageList } from '../../modules/search/model';
 
 describe('modules/search/model', () => {
-  it('builds a sorted page list from content entries and excludes drafts', () => {
+  it('builds a sorted page list from public content entries', () => {
     const result = buildSearchPageList([
-      {
-        id: '2025-03-03-Draft Post',
-        body: 'Hidden body',
-        data: {
-          title: 'Draft Post',
-          description: 'draft desc',
-          tags: ['hidden'],
-          draft: true,
-        },
-      },
       {
         id: '2025-03-01-Older Post',
         body: 'Older body',
@@ -21,7 +11,6 @@ describe('modules/search/model', () => {
           title: 'Older Post',
           description: 'older desc',
           tags: ['infra'],
-          draft: false,
         },
       },
       {
@@ -31,7 +20,6 @@ describe('modules/search/model', () => {
           title: 'Newer Post',
           description: 'newer desc',
           tags: ['nix'],
-          draft: false,
         },
       },
     ]);

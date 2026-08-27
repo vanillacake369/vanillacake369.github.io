@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
+import { MARKDOWN_RULE } from '../../modules/markdown-rule/model';
 import { slugify } from '../../modules/post/model';
 
-export const POSTS_DIR = path.resolve(process.cwd(), 'src/content/posts');
+export const POSTS_DIR = path.resolve(process.cwd(), MARKDOWN_RULE.content.publicRoot);
+export const PRIVATE_POSTS_DIR = path.resolve(process.cwd(), MARKDOWN_RULE.content.privateRoot);
 
 export interface RawPostMeta {
   id: string;
@@ -11,7 +13,6 @@ export interface RawPostMeta {
   description?: string;
   tags: string[];
   updatedDate?: string;
-  draft: boolean;
 }
 
 function parseTags(fm: string): string[] {
@@ -38,8 +39,6 @@ export function collectPosts(dir: string = POSTS_DIR, prefix = ''): RawPostMeta[
       const titleMatch = fm.match(/^title:\s*["']?(.+?)["']?\s*$/m);
       const descMatch = fm.match(/^description:\s*["']?(.+?)["']?\s*$/m);
       const updatedMatch = fm.match(/^updatedDate:\s*(.+)$/m);
-      const draftMatch = fm.match(/^draft:\s*(true|false)/m);
-
       posts.push({
         id,
         slug: slugify(id),
@@ -47,7 +46,6 @@ export function collectPosts(dir: string = POSTS_DIR, prefix = ''): RawPostMeta[
         description: descMatch?.[1],
         tags: parseTags(fm),
         updatedDate: updatedMatch?.[1]?.trim(),
-        draft: draftMatch?.[1] === 'true',
       });
     }
   }

@@ -11,7 +11,6 @@ const postSchema = z.object({
   updatedDate: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),
   lang: z.enum(['ko', 'en']).default('ko'),
-  draft: z.boolean().default(false),
   heroImage: z.string().optional(),
 });
 
@@ -24,7 +23,6 @@ function makeValidFrontmatter(overrides: Partial<PostFrontmatter> = {}): PostFro
     date: new Date('2026-05-01'),
     tags: ['blog', 'astro'],
     lang: 'ko',
-    draft: false,
     ...overrides,
   } as PostFrontmatter;
 }
@@ -38,7 +36,6 @@ describe('Content Collections schema', () => {
       if (result.success) {
         expect(result.data.title).toBe('Hello World');
         expect(result.data.lang).toBe('ko');
-        expect(result.data.draft).toBe(false);
         expect(result.data.tags).toEqual(['blog', 'astro']);
       }
     });
@@ -63,7 +60,6 @@ describe('Content Collections schema', () => {
         expect(result.data.date).toBeUndefined();
         expect(result.data.tags).toEqual([]);
         expect(result.data.lang).toBe('ko');
-        expect(result.data.draft).toBe(false);
       }
     });
 
@@ -82,15 +78,6 @@ describe('Content Collections schema', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.heroImage).toBe('/images/hero.png');
-      }
-    });
-
-    it('allows draft: true', () => {
-      const input = makeValidFrontmatter({ draft: true });
-      const result = postSchema.safeParse(input);
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.draft).toBe(true);
       }
     });
 
@@ -158,16 +145,6 @@ describe('Content Collections schema', () => {
       if (!result.success) {
         const paths = result.error.issues.map((i) => i.path[0]);
         expect(paths).toContain('title');
-      }
-    });
-
-    it('rejects a non-boolean draft value', () => {
-      const input = makeValidFrontmatter({ draft: 'yes' as unknown as boolean });
-      const result = postSchema.safeParse(input);
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        const paths = result.error.issues.map((i) => i.path[0]);
-        expect(paths).toContain('draft');
       }
     });
 
