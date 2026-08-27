@@ -1,15 +1,13 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
-import { filterPublished, sortPostsByDate, createPost } from "../modules/post/model";
+import { sortPostsByDate, createPost } from "../modules/post/model";
 import { SITE_CONFIG } from "../config";
 
 export async function GET(context: APIContext) {
     const rawEntries = await getCollection("posts");
 
-    const posts = sortPostsByDate(
-        filterPublished(rawEntries.map(createPost)),
-    );
+    const posts = sortPostsByDate(rawEntries.map(createPost));
 
     if (!context.site) {
         throw new Error('site must be configured in astro.config.mjs for RSS feed generation');

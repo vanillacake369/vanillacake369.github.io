@@ -1,7 +1,6 @@
 import {
   createPost,
   excerptFromBody,
-  filterPublished,
   slugify,
   sortPostsByDate,
 } from '../post/model';
@@ -24,7 +23,6 @@ interface SearchEntry {
     updatedDate?: Date;
     tags?: string[];
     lang?: 'ko' | 'en';
-    draft?: boolean;
     heroImage?: string;
   };
 }
@@ -36,7 +34,7 @@ export function buildSearchPageList(entries: SearchEntry[]): SearchPage[] {
     bodyMap.set(slugify(entry.id), excerptFromBody(entry.body ?? ''));
   }
 
-  const posts = sortPostsByDate(filterPublished(entries.map(createPost)));
+  const posts = sortPostsByDate(entries.map(createPost));
 
   return posts.map((post) => ({
     url: `/posts/${post.slug}/`,

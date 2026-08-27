@@ -4,7 +4,7 @@ import '../styles/typography/page.css';
 import '../styles/typography/list.css';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { filterPublished, sortPostsByDate, createPost, slugifyTag } from '../modules/post/model';
+import { sortPostsByDate, createPost, slugifyTag } from '../modules/post/model';
 import { generateCalendarGrid, toLocalDateString } from '../modules/taxonomy/model';
 import { translations } from '../i18n/translations';
 
@@ -12,7 +12,7 @@ const rawEntries = await getCollection('posts');
 
 const posts = rawEntries.map(createPost);
 
-const publishedPosts = filterPublished(posts);
+const publishedPosts = posts;
 const sortedPosts = sortPostsByDate(publishedPosts);
 
 // Get all years that have posts

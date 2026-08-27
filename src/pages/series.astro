@@ -3,12 +3,12 @@ import '../styles/typography/tokens.css';
 import '../styles/typography/page.css';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { createPost, filterPublished } from '../modules/post/model';
+import { createPost } from '../modules/post/model';
 import { extractSeries, toLocalDateString } from '../modules/taxonomy/model';
 import { translations } from '../i18n/translations';
 
 const rawEntries = await getCollection('posts');
-const publishedPosts = filterPublished(rawEntries.map(createPost));
+const publishedPosts = rawEntries.map(createPost);
 const seriesList = extractSeries(publishedPosts);
 ---
 

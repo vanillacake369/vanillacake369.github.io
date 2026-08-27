@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { MARKDOWN_RULE } from './modules/markdown-rule/model';
 import { TAGS } from './modules/taxonomy/model';
 
 const tagsEnum = z.enum(TAGS);
@@ -7,7 +8,7 @@ const tagsEnum = z.enum(TAGS);
 const posts = defineCollection({
   loader: glob({
     pattern: '**/*.{md,mdx}',
-    base: './src/content/posts',
+    base: `./${MARKDOWN_RULE.content.publicRoot}`,
     generateId: ({ entry }) => entry.replace(/\.mdx?$/, ''),
   }),
   schema: z
@@ -18,7 +19,6 @@ const posts = defineCollection({
       updatedDate: z.coerce.date().optional(),
       tags: z.array(tagsEnum).default([]),
       lang: z.enum(['ko', 'en']).default('ko'),
-      draft: z.boolean().default(false),
       heroImage: z.string().optional(),
     })
     .refine(

@@ -19,7 +19,6 @@ export interface Post {
   updatedDate?: Date;
   tags: string[];
   lang: Lang;
-  draft: boolean;
   heroImage?: string;
   series?: { id: string; order: number };
 }
@@ -67,7 +66,6 @@ interface RawEntry {
     updatedDate?: Date;
     tags?: string[];
     lang?: 'ko' | 'en';
-    draft?: boolean;
     heroImage?: string;
   };
 }
@@ -96,7 +94,6 @@ export function createPost(entry: RawEntry): Post {
     updatedDate,
     tags,
     lang: entry.data.lang ?? 'ko',
-    draft: entry.data.draft ?? false,
     heroImage: entry.data.heroImage,
     // series.id validated against SERIES enum via contract test (series-convention.test.ts)
     series: parsed.series,
@@ -124,10 +121,6 @@ export function sortPostsByDate(posts: Post[]): Post[] {
     // 3. 같은 날짜 + 비시리즈: 제목 오름차순
     return a.title.localeCompare(b.title);
   });
-}
-
-export function filterPublished(posts: Post[]): Post[] {
-  return posts.filter((post) => !post.draft);
 }
 
 export function filterByTag(posts: Post[], tag: string): Post[] {

@@ -16,7 +16,7 @@ const related = allPosts
     const post = createPost(p);
     return { post, sharedTags: post.tags.filter(t => tags.includes(t)) };
   })
-  .filter(({ post }) => !post.draft && post.slug !== currentSlug)
+  .filter(({ post }) => post.slug !== currentSlug)
   .filter(p => p.sharedTags.length > 0)
   .sort((a, b) => b.sharedTags.length - a.sharedTags.length || b.post.date.getTime() - a.post.date.getTime())
   .slice(0, 4);

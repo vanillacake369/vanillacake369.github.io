@@ -6,8 +6,7 @@ import { extractSeries } from '../../modules/taxonomy/model';
 
 export async function getStaticPaths() {
   const entries = await getCollection('posts');
-  const allPosts = entries.map(e => createPost(e));
-  const allSeries = extractSeries(allPosts);
+  const allSeries = extractSeries(entries.map(e => createPost(e)));
 
   return entries.map((entry) => {
     const post = createPost(entry);
