@@ -1,12 +1,20 @@
 import sharp from 'sharp';
-import { readdir, stat, rename } from 'fs/promises';
+import { readdir } from 'fs/promises';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { readMarkdownRule } from './markdown-rule.mjs';
 
 const MAX_WIDTH = 1200;
-const SRC_DIR = './src/content';
 const SUPPORTED_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
 
-async function findImages(dir) {
+export function imageScanRoots(rule = readMarkdownRule()) {
+  return [
+    rule.assets.publicRoot,
+    rule.assets.privateRoot,
+  ];
+}
+
+export async function findImages(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const images = [];
 
@@ -26,7 +34,7 @@ async function findImages(dir) {
   return images;
 }
 
-async function processImage(imagePath) {
+export async function processImage(imagePath) {
   const image = sharp(imagePath);
   const metadata = await image.metadata();
 
@@ -70,15 +78,22 @@ async function processImage(imagePath) {
   }
 }
 
-async function main() {
-  console.log(`Scanning ${SRC_DIR} for images...`);
+export async function main() {
+  const roots = imageScanRoots();
+  console.log(`Scanning ${roots.join(', ')} for images...`);
 
-  let images;
-  try {
-    images = await findImages(SRC_DIR);
-  } catch (err) {
-    console.error(`Failed to scan directory: ${err.message}`);
-    process.exit(1);
+  const images = [];
+  for (const root of roots) {
+    try {
+      images.push(...(await findImages(root)));
+    } catch (err) {
+      if (err?.code === 'ENOENT') {
+        console.log(`[skip]    ${root} (directory not found)`);
+        continue;
+      }
+      console.error(`Failed to scan directory ${root}: ${err.message}`);
+      process.exit(1);
+    }
   }
 
   if (images.length === 0) {
@@ -116,4 +131,7 @@ async function main() {
   console.log(`\nDone. Processed: ${processed}, Skipped: ${skipped}, Failed: ${failed}`);
 }
 
-main();
+const currentFile = fileURLToPath(import.meta.url);
+if (process.argv[1] && path.resolve(process.argv[1]) === currentFile) {
+  main();
+}

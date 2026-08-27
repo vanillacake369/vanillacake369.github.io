@@ -2,7 +2,7 @@
 /**
  * prefix-dates.mjs — Add date prefix to post filenames based on frontmatter date.
  *
- * Reads each .md/.mdx file in src/content/posts/, extracts the `date:` field
+ * Reads each .md/.mdx file in the public post root, extracts the `date:` field
  * from frontmatter, and renames files to `YYYY-MM-DD-<original-name>.md`.
  *
  * - Idempotent: skips files that already have correct date prefix
@@ -16,8 +16,9 @@
 
 import { readdir, readFile, rename } from 'fs/promises';
 import path from 'path';
+import { readMarkdownRule } from './markdown-rule.mjs';
 
-const POSTS_DIR = './src/content/posts';
+const POSTS_DIR = readMarkdownRule().content.publicRoot;
 const APPLY = process.argv.includes('--apply');
 const DATE_PREFIX_RE = /^(\d{4}-\d{2}-\d{2})-/;
 
@@ -39,8 +40,10 @@ function extractDate(content) {
 }
 
 async function main() {
-  const entries = await readdir(POSTS_DIR);
-  const files = entries.filter(f => f.endsWith('.md') || f.endsWith('.mdx'));
+  const entries = await readdir(POSTS_DIR, { withFileTypes: true });
+  const files = entries
+    .filter(entry => entry.isFile() && (entry.name.endsWith('.md') || entry.name.endsWith('.mdx')))
+    .map(entry => entry.name);
 
   let renamed = 0;
   let skipped = 0;

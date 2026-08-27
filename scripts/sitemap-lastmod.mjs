@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { readMarkdownRule } from './markdown-rule.mjs';
 
 const STANDALONE_RE = /^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})-(?<title>.+)$/;
 const SERIES_RE = /^(?<order>\d{2})-(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})-(?<title>.+)$/;
@@ -22,7 +23,7 @@ function parseFilename(filename) {
   return standalone?.groups;
 }
 
-export function buildLastmodMap(postsDir = path.resolve('./src/content/posts')) {
+export function buildLastmodMap(postsDir = path.resolve(readMarkdownRule().content.publicRoot)) {
   const map = new Map();
   const stack = [postsDir];
   while (stack.length > 0) {

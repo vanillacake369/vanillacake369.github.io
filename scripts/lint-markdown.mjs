@@ -14,10 +14,15 @@
 
 import { readdir, readFile, writeFile, stat, copyFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { readMarkdownRule, resolveRulePath } from './markdown-rule.mjs';
 
-const POSTS_DIR = './src/content/posts';
-const PUBLIC_IMAGES = './public/images';
-const SITE_IMAGE_PREFIX = '/images/';
+const RULE = readMarkdownRule();
+const POSTS_DIR = RULE.content.publicRoot;
+const PRIVATE_POSTS_DIR = RULE.content.privateRoot;
+const PUBLIC_IMAGES = RULE.assets.publicRoot;
+const PUBLIC_IMAGE_PREFIX = RULE.assets.publicUrlPrefix.replace(/\/$/, '') + '/';
+const LEGACY_IMAGE_PREFIXES = RULE.assets.legacyUrlPrefixes.map((prefix) => prefix.replace(/\/$/, '') + '/');
+const PRIVATE_IMAGES = RULE.assets.privateRoot;
 const FIX_MODE = process.argv.includes('--fix');
 const REQUIRED_FRONTMATTER = ['description'];
 
@@ -26,7 +31,12 @@ let warnings = 0;
 let fixed = 0;
 
 async function getFiles(dir) {
-  const entries = await readdir(dir, { withFileTypes: true });
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
   const files = [];
   for (const entry of entries) {
     const full = path.join(dir, entry.name);
@@ -37,6 +47,58 @@ async function getFiles(dir) {
     }
   }
   return files;
+}
+
+function isPrivateFile(filePath) {
+  const rel = path.relative('.', filePath);
+  return rel === PRIVATE_POSTS_DIR || rel.startsWith(PRIVATE_POSTS_DIR + path.sep);
+}
+
+function sanitizeSegment(value, fallback = 'untitled') {
+  const cleaned = value
+    .trim()
+    .replace(/[\0\r\n\t/\\]/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned === '' || cleaned === '.' || cleaned === '..' ? fallback : cleaned;
+}
+
+function fileIdentity(filePath) {
+  const root = isPrivateFile(filePath) ? PRIVATE_POSTS_DIR : POSTS_DIR;
+  const rel = path.relative(root, filePath).replace(/\.mdx?$/, '');
+  return rel
+    .split(path.sep)
+    .map((part) => sanitizeSegment(part))
+    .join('/');
+}
+
+function assetContext(filePath) {
+  const identity = fileIdentity(filePath);
+  if (isPrivateFile(filePath)) {
+    const dir = path.join(PRIVATE_IMAGES, identity);
+    return {
+      dir,
+      linkPrefix: path.relative(path.dirname(filePath), dir).replace(/\\/g, '/'),
+    };
+  }
+
+  return {
+    dir: path.join(PUBLIC_IMAGES, identity),
+    linkPrefix: `${PUBLIC_IMAGE_PREFIX}${identity}`,
+  };
+}
+
+function resolveSiteRootImage(imageUrl) {
+  const prefixes = [PUBLIC_IMAGE_PREFIX, ...LEGACY_IMAGE_PREFIXES];
+  for (const prefix of prefixes) {
+    if (imageUrl.startsWith(prefix)) {
+      const publicRel = imageUrl.slice(prefix.length);
+      const root = prefix === PUBLIC_IMAGE_PREFIX ? PUBLIC_IMAGES : './public/images';
+      return resolveRulePath('.', path.join(root, publicRel));
+    }
+  }
+  return null;
 }
 
 function extractFrontmatter(content) {
@@ -65,6 +127,7 @@ function decodeUrlPath(value) {
 async function lintFile(filePath) {
   const content = await readFile(filePath, 'utf-8');
   const relPath = path.relative('.', filePath);
+  const privateFile = isPrivateFile(filePath);
   let newContent = content;
 
   // 1. Check filename for spaces
@@ -97,11 +160,15 @@ async function lintFile(filePath) {
       errors++;
       console.log(`  ERROR ${relPath}: Obsidian wiki-link image "${m}"`);
       if (FIX_MODE) {
-        newContent = newContent.replace(m, `![${path.basename(filename, path.extname(filename))}](/images/${filename})`);
+        const asset = assetContext(filePath);
+        newContent = newContent.replace(
+          m,
+          `![${path.basename(filename, path.extname(filename))}](${asset.linkPrefix}/${filename})`,
+        );
         fixed++;
-        console.log(`  FIXED → ![...](/images/${filename})`);
+        console.log(`  FIXED → ![...](${asset.linkPrefix}/${filename})`);
       } else {
-        console.log(`        → fix: ![alt](/images/${filename})`);
+        console.log(`        → fix: ![alt](${assetContext(filePath).linkPrefix}/${filename})`);
       }
     }
   }
@@ -119,26 +186,34 @@ async function lintFile(filePath) {
       const resolvedSrc = path.resolve(path.dirname(filePath), imgPath);
       try {
         await stat(resolvedSrc);
-        await mkdir(PUBLIC_IMAGES, { recursive: true });
-        await copyFile(resolvedSrc, path.join(PUBLIC_IMAGES, imgName));
-        newContent = newContent.replace(imgPath, `/images/${imgName}`);
+        const asset = assetContext(filePath);
+        const targetPath = path.join(asset.dir, imgName);
+        await mkdir(asset.dir, { recursive: true });
+        await copyFile(resolvedSrc, targetPath);
+        const targetUrl = `${asset.linkPrefix}/${imgName}`;
+        newContent = newContent.replace(imgPath, targetUrl);
         fixed++;
-        console.log(`  FIXED → copied to public/images/${imgName}, path updated to /images/${imgName}`);
+        console.log(`  FIXED → copied to ${targetPath}, path updated to ${targetUrl}`);
       } catch {
         console.log(`        → source not found at ${resolvedSrc}, manual fix needed`);
       }
     } else {
-      console.log(`        → fix: move image to public/images/ and use /images/${imgName}`);
+      console.log(`        → fix: move image to ${assetContext(filePath).dir}/`);
     }
   }
 
-  // 5. Site-root image paths: /images/... -> public/images/...
-  const siteRootImageRe = /!\[[^\]]*\]\((\/images\/[^)\s]+(?:\.(?:png|jpg|jpeg|gif|webp|svg)))\)/gi;
+  // 5. Site-root image paths must resolve under public images.
+  const siteRootImageRe = /!\[[^\]]*\]\((\/[^)\s]+(?:\.(?:png|jpg|jpeg|gif|webp|svg)))\)/gi;
   let siteRootMatch;
   while ((siteRootMatch = siteRootImageRe.exec(content)) !== null) {
     const imageUrl = decodeUrlPath(siteRootMatch[1]);
-    const publicRel = imageUrl.slice(SITE_IMAGE_PREFIX.length);
-    const resolved = path.join(PUBLIC_IMAGES, publicRel);
+    const resolved = resolveSiteRootImage(imageUrl);
+    if (!resolved) continue;
+    if (privateFile) {
+      warnings++;
+      console.log(`  WARN  ${relPath}: private markdown references public image URL "${imageUrl}"`);
+      continue;
+    }
     try {
       await stat(resolved);
     } catch {
@@ -154,11 +229,14 @@ async function lintFile(filePath) {
 }
 
 async function main() {
-  console.log(`\nLinting markdown files in ${POSTS_DIR}...`);
+  console.log(`\nLinting markdown files in ${POSTS_DIR} and ${PRIVATE_POSTS_DIR}...`);
   if (FIX_MODE) console.log('Mode: --fix (auto-fixing enabled)\n');
   else console.log('Mode: check only (use --fix to auto-fix)\n');
 
-  const files = await getFiles(POSTS_DIR);
+  const files = [
+    ...(await getFiles(POSTS_DIR)),
+    ...(await getFiles(PRIVATE_POSTS_DIR)),
+  ];
   for (const file of files) {
     await lintFile(file);
   }
