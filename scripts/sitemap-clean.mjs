@@ -4,6 +4,7 @@
 // occasionally fails to fetch sitemaps when extra xmlns attributes are present.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
@@ -14,7 +15,7 @@ async function listSitemapFiles(distDir) {
     .map((e) => path.join(distDir, e.name));
 }
 
-function stripNamespaces(xml) {
+export function stripNamespaces(xml) {
   return xml
     .replace(
       /<urlset\b[^>]*>/,
@@ -26,8 +27,15 @@ function stripNamespaces(xml) {
     );
 }
 
-async function main() {
-  const distDir = path.resolve('./dist');
+async function writeSitemapAlias(distDir) {
+  const source = path.join(distDir, 'sitemap-index.xml');
+  const target = path.join(distDir, 'sitemap.xml');
+  const sitemapIndex = await fs.readFile(source, 'utf8');
+  await fs.writeFile(target, sitemapIndex, 'utf8');
+  console.log('[sitemap-clean] wrote sitemap.xml alias');
+}
+
+export async function cleanSitemaps(distDir = path.resolve('./dist')) {
   const files = await listSitemapFiles(distDir);
   if (files.length === 0) {
     console.log('[sitemap-clean] no sitemap files found in dist/');
@@ -43,9 +51,15 @@ async function main() {
       console.log(`[sitemap-clean] unchanged ${path.basename(file)}`);
     }
   }
+  if (files.some((file) => path.basename(file) === 'sitemap-index.xml')) {
+    await writeSitemapAlias(distDir);
+  }
 }
 
-main().catch((err) => {
-  console.error('[sitemap-clean] failed:', err);
-  process.exit(1);
-});
+const currentFile = fileURLToPath(import.meta.url);
+if (process.argv[1] && path.resolve(process.argv[1]) === currentFile) {
+  cleanSitemaps().catch((err) => {
+    console.error('[sitemap-clean] failed:', err);
+    process.exit(1);
+  });
+}
