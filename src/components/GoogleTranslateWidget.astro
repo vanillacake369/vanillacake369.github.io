@@ -1,0 +1,203 @@
+---
+---
+
+<div class="translate-widget notranslate" aria-label="Translate page">
+  <label class="translate-label" for="google-translate-select">Translate</label>
+  <select id="google-translate-select" class="translate-select" autocomplete="off">
+    <option value="ko">KO</option>
+    <option value="en">EN</option>
+    <option value="ja">JA</option>
+    <option value="zh-CN">ZH</option>
+  </select>
+  <div id="google_translate_element" aria-hidden="true"></div>
+</div>
+
+<style>
+  .translate-widget {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+  }
+
+  .translate-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .translate-select {
+    max-width: 4.25rem;
+    min-height: 1.8rem;
+    padding: 0.2rem 1.35rem 0.2rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+  }
+
+  .translate-select:hover,
+  .translate-select:focus {
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    outline: none;
+  }
+
+  #google_translate_element {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  :global(.skiptranslate iframe) {
+    visibility: hidden;
+  }
+
+  :global(body) {
+    top: 0 !important;
+  }
+</style>
+
+<script>
+  type GoogleTranslateElement = new (
+    options: {
+      pageLanguage: string;
+      includedLanguages: string;
+      autoDisplay: boolean;
+    },
+    elementId: string,
+  ) => unknown;
+
+  declare global {
+    interface Window {
+      googleTranslateElementInit?: () => void;
+      google?: {
+        translate?: {
+          TranslateElement?: GoogleTranslateElement;
+        };
+      };
+    }
+  }
+
+  const sourceLang = 'ko';
+  const includedLanguages = 'ko,en,ja,zh-CN';
+  const cookieName = 'googtrans';
+
+  function addNoTranslateClass(): void {
+    document.querySelectorAll('pre, code, kbd, samp').forEach((el) => {
+      el.classList.add('notranslate');
+      el.setAttribute('translate', 'no');
+    });
+  }
+
+  function readStoredLang(): string {
+    const stored = localStorage.getItem('translate.lang');
+    return includedLanguages.split(',').includes(stored ?? '') ? stored! : sourceLang;
+  }
+
+  function writeTranslateCookie(lang: string): void {
+    const value = lang === sourceLang ? `/${sourceLang}/${sourceLang}` : `/${sourceLang}/${lang}`;
+    document.cookie = `${cookieName}=${value}; path=/; max-age=31536000; SameSite=Lax`;
+  }
+
+  function clearTranslateCookie(): void {
+    document.cookie = `${cookieName}=; path=/; max-age=0; SameSite=Lax`;
+  }
+
+  function syncNativeGoogleSelect(lang: string): boolean {
+    const googleSelect = document.querySelector<HTMLSelectElement>('.goog-te-combo');
+    if (!googleSelect) return false;
+
+    googleSelect.value = lang === sourceLang ? '' : lang;
+    googleSelect.dispatchEvent(new Event('change'));
+    return true;
+  }
+
+  function applyTranslateLang(lang: string): void {
+    localStorage.setItem('translate.lang', lang);
+    document.documentElement.setAttribute('data-translate-lang', lang);
+
+    if (lang === sourceLang) {
+      clearTranslateCookie();
+      window.location.reload();
+      return;
+    }
+
+    const synced = syncNativeGoogleSelect(lang);
+    if (!synced) {
+      writeTranslateCookie(lang);
+      loadGoogleTranslateScript();
+      window.setTimeout(() => {
+        syncNativeGoogleSelect(lang);
+      }, 250);
+    }
+  }
+
+  function initTranslateControl(): void {
+    addNoTranslateClass();
+
+    const select = document.getElementById('google-translate-select') as HTMLSelectElement | null;
+    if (!select || select.dataset.bound === 'true') return;
+
+    const storedLang = readStoredLang();
+    select.dataset.bound = 'true';
+    select.value = storedLang;
+    document.documentElement.setAttribute('data-translate-lang', storedLang);
+
+    if (storedLang !== sourceLang) {
+      writeTranslateCookie(storedLang);
+      loadGoogleTranslateScript();
+    }
+
+    select.addEventListener('change', () => {
+      applyTranslateLang(select.value);
+    });
+  }
+
+  window.googleTranslateElementInit = function googleTranslateElementInit(): void {
+    const TranslateElement = window.google?.translate?.TranslateElement;
+    if (!TranslateElement) return;
+
+    new TranslateElement(
+      {
+        pageLanguage: sourceLang,
+        includedLanguages,
+        autoDisplay: false,
+      },
+      'google_translate_element',
+    );
+
+    window.setTimeout(() => {
+      syncNativeGoogleSelect(readStoredLang());
+    }, 0);
+  };
+
+  function loadGoogleTranslateScript(): void {
+    if (document.getElementById('google-translate-script')) return;
+
+    const script = document.createElement('script');
+    script.id = 'google-translate-script';
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  initTranslateControl();
+  document.addEventListener('astro:after-swap', () => {
+    initTranslateControl();
+  });
+</script>
