@@ -5,7 +5,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { createPost } from '../modules/post/model';
 import { extractSeries, toLocalDateString } from '../modules/taxonomy/model';
-import { translations } from '../i18n/translations';
 
 const rawEntries = await getCollection('posts');
 const publishedPosts = rawEntries.map(createPost);
@@ -13,26 +12,17 @@ const seriesList = extractSeries(publishedPosts);
 ---
 
 <BaseLayout
-  title={translations.ko['series.title']}
+  title="시리즈"
   description="Browse writing series with progress, tags, and reading order."
 >
   <section class="series-page">
     <header class="page-header series-header">
-      <h1
-        class="page-title"
-        data-i18n="series.title"
-        data-i18n-ko={translations.ko['series.title']}
-        data-i18n-en={translations.en['series.title']}
-      >{translations.ko['series.title']}</h1>
+      <h1 class="page-title">시리즈</h1>
       <p class="page-desc">{seriesList.length} series · {seriesList.reduce((sum, s) => sum + s.totalPosts, 0)} posts</p>
     </header>
 
     {seriesList.length === 0 ? (
-      <p class="no-series"
-        data-i18n="series.noPosts"
-        data-i18n-ko={translations.ko['series.noPosts']}
-        data-i18n-en={translations.en['series.noPosts']}
-      >{translations.ko['series.noPosts']}</p>
+      <p class="no-series">아직 등록된 시리즈가 없습니다.</p>
     ) : (
       <div class="series-list">
         {seriesList.map((series) => (
