@@ -3,11 +3,9 @@ import '../styles/global.css';
 import '../styles/themes/dark.css';
 import '../styles/vim-ui.css';
 import ThemeInitScript from '../components/ThemeInitScript.astro';
-import LangInitScript from '../components/LangInitScript.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import LangToggle from '../components/LangToggle.astro';
+import GoogleTranslateWidget from '../components/GoogleTranslateWidget.astro';
 import SEO from '../components/SEO.astro';
-import { translations } from '../i18n/translations';
 import VimSearch from '../components/VimSearch.astro';
 import FuzzyFinder from '../components/FuzzyFinder.astro';
 import WhichKey from '../components/WhichKey.astro';
@@ -45,7 +43,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <ThemeInitScript />
-    <LangInitScript />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="google-site-verification" content="asg_2F_KmOxwHb_7NT5kzoX7XnduxDV6qxig_73WPJU" />
@@ -73,31 +70,15 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
       <div class="site-wrapper header-inner">
         <a href="/" class="site-title">{siteTitle}</a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a href="/about"
-            data-i18n="nav.about"
-            data-i18n-ko={translations.ko['nav.about']}
-            data-i18n-en={translations.en['nav.about']}
-          >{translations.ko['nav.about']}</a>
-          <a href="/series"
-            data-i18n="nav.series"
-            data-i18n-ko={translations.ko['nav.series']}
-            data-i18n-en={translations.en['nav.series']}
-          >{translations.ko['nav.series']}</a>
-          <a href="/tags"
-            data-i18n="nav.tags"
-            data-i18n-ko={translations.ko['nav.tags']}
-            data-i18n-en={translations.en['nav.tags']}
-          >{translations.ko['nav.tags']}</a>
-          <a href="/calendar"
-            data-i18n="nav.calendar"
-            data-i18n-ko={translations.ko['nav.calendar']}
-            data-i18n-en={translations.en['nav.calendar']}
-          >{translations.ko['nav.calendar']}</a>
+          <a href="/about">소개</a>
+          <a href="/series">시리즈</a>
+          <a href="/tags">태그</a>
+          <a href="/calendar">달력</a>
           <button id="nav-search-btn" class="nav-icon-btn" aria-label="Search" type="button" title="/ or Ctrl+P">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </button>
           <ThemeToggle />
-          <LangToggle />
+          <GoogleTranslateWidget />
           <button id="mobile-search-btn" class="mobile-search-btn" aria-label="Open search" type="button">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/>
