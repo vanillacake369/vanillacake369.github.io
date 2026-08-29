@@ -15,8 +15,8 @@ A technical blog built with Astro, featuring Vim-style keyboard navigation, full
 - **Rich Markdown** — GFM, footnotes, math (KaTeX), Mermaid diagrams, code copy buttons
 - **Table of contents** — auto-generated for every post
 - **Related posts** — tag-based recommendations
-- **Comments** — utterances (GitHub Issues-backed)
-- **i18n** — Korean / English per post
+- **Comments** — Giscus (GitHub Discussions-backed)
+- **Page translation** — Google Website Translator widget for reader-side translation
 - **RSS feed + sitemap** — auto-generated at build time
 - **SEO** — structured Open Graph + canonical meta tags
 
@@ -33,7 +33,7 @@ A technical blog built with Astro, featuring Vim-style keyboard navigation, full
 | Math       | remark-math + rehype-katex                 |
 | Markdown   | remark-gfm, remark-footnotes, @astrojs/mdx |
 | Fonts      | Pretendard, JetBrains Mono                 |
-| Comments   | utterances                                 |
+| Comments   | Giscus                                     |
 | Deployment | Cloudflare Pages / GitHub Pages            |
 | Node       | >= 22.12.0                                 |
 
@@ -62,7 +62,6 @@ src/
 │   ├── global.css
 │   ├── vim-ui.css
 │   └── themes/      # dark.css, light.css
-├── i18n/            # Translation strings
 ├── config.ts        # Site-wide configuration (SSOT)
 └── content.config.ts # Zod collection schemas
 ```
