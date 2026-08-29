@@ -6,7 +6,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostListItem from '../components/PostListItem.astro';
 import { sortPostsByDate, createPost } from '../modules/post/model';
-import { translations } from '../i18n/translations';
 import { SITE_CONFIG } from '../config';
 
 const rawEntries = await getCollection('posts');
@@ -17,20 +16,10 @@ const publishedPosts = sortPostsByDate(posts);
 <BaseLayout title={SITE_CONFIG.title} description={SITE_CONFIG.description}>
   <section class="post-list-section">
     <header class="page-header">
-      <h1
-        class="page-title"
-        data-i18n="posts.title"
-        data-i18n-ko={translations.ko['posts.title']}
-        data-i18n-en={translations.en['posts.title']}
-      >{translations.ko['posts.title']}</h1>
+      <h1 class="page-title">글 목록</h1>
     </header>
     {publishedPosts.length === 0 ? (
-      <p
-        class="no-posts"
-        data-i18n="posts.noPosts"
-        data-i18n-ko={translations.ko['posts.noPosts']}
-        data-i18n-en={translations.en['posts.noPosts']}
-      >{translations.ko['posts.noPosts']}</p>
+      <p class="no-posts">아직 글이 없습니다.</p>
     ) : (
       <ul class="post-list">
         {publishedPosts.map((post) => (
