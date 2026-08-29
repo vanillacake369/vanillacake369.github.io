@@ -14,7 +14,6 @@ import { slugifyTag } from '../modules/post/model';
 import { createPostTocLayoutPolicy } from '../modules/toc/model';
 import type { TocHeading } from '../modules/toc/model';
 import type { SeriesPost } from '../modules/taxonomy/model';
-import { translations } from '../i18n/translations';
 
 interface Props {
   title: string;
@@ -96,11 +95,7 @@ const tocLayout = createPostTocLayoutPolicy();
           </time>
           {formattedUpdatedDate && (
             <span class="post-updated">
-              (<span
-                data-i18n="post.updated"
-                data-i18n-ko={translations.ko['post.updated']}
-                data-i18n-en={translations.en['post.updated']}
-              >{translations.ko['post.updated']}</span>: <time datetime={updatedDate!.toISOString()}>{formattedUpdatedDate}</time>)
+              (수정됨: <time datetime={updatedDate!.toISOString()}>{formattedUpdatedDate}</time>)
             </span>
           )}
         </div>
