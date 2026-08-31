@@ -17,8 +17,7 @@
     "lint:md": "node scripts/lint-markdown.mjs",
     "lint:md:fix": "node scripts/lint-markdown.mjs --fix",
     "prefix-dates": "node scripts/prefix-dates.mjs",
-    "prefix-dates:apply": "node scripts/prefix-dates.mjs --apply",
-    "prepare": "husky"
+    "prefix-dates:apply": "node scripts/prefix-dates.mjs --apply"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
@@ -38,7 +37,6 @@
     "@commitlint/config-conventional": "^21.0.1",
     "@testing-library/dom": "^10.4.1",
     "happy-dom": "^20.9.0",
-    "husky": "^9.1.7",
     "pagefind": "^1.5.2",
     "vitest": "^4.1.6"
   }
